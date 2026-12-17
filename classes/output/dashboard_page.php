@@ -18,7 +18,7 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload\output;
+namespace tool_mooload\output;
 
 // phpcs:disable moodle.Commenting.ValidTags.Invalid
 
@@ -27,13 +27,13 @@ use renderable;
 use renderer_base;
 
 /**
- * Prepares the data of the host metrics dashboard for the tool_moodleload/dashboard template.
+ * Prepares the data of the host metrics dashboard for the tool_mooload/dashboard template.
  *
- * The context built here has exactly the shape the amd module tool_moodleload/dashboard builds when it
- * refreshes the metrics : both are rendered by the same tool_moodleload/dashboard_metrics template.
+ * The context built here has exactly the shape the amd module tool_mooload/dashboard builds when it
+ * refreshes the metrics : both are rendered by the same tool_mooload/dashboard_metrics template.
  * Any change of the context must be reported in amd/src/dashboard.js.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -50,7 +50,7 @@ class dashboard_page implements named_templatable, renderable {
     /** @var int Memory usage (%) over which the value is displayed as a warning. */
     const MEMORY_WARNING = 70;
 
-    /** @var \stdClass The snapshot returned by \tool_moodleload\metrics::collect_all(). */
+    /** @var \stdClass The snapshot returned by \tool_mooload\metrics::collect_all(). */
     protected $snapshot;
 
     /** @var string|null The last error reported by the metrics collector. */
@@ -78,7 +78,7 @@ class dashboard_page implements named_templatable, renderable {
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function get_template_name(renderer_base $renderer): string {
-        return 'tool_moodleload/dashboard';
+        return 'tool_mooload/dashboard';
     }
 
     /**
@@ -126,7 +126,7 @@ class dashboard_page implements named_templatable, renderable {
     }
 
     /**
-     * Builds the context of the tool_moodleload/dashboard_metrics template from the snapshot.
+     * Builds the context of the tool_mooload/dashboard_metrics template from the snapshot.
      * @return array
      * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      * @SuppressWarnings(PHPMD.NPathComplexity)
@@ -201,7 +201,7 @@ class dashboard_page implements named_templatable, renderable {
     }
 
     /**
-     * Exports the data for the tool_moodleload/dashboard template.
+     * Exports the data for the tool_mooload/dashboard template.
      * @param renderer_base $output
      * @return array
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)

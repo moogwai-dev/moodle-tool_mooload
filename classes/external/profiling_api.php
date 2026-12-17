@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Web services giving MoodleLoad the profiling status and the profiling runs of the site.
+ * Web services giving MooLoad the profiling status and the profiling runs of the site.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\external;
+namespace tool_mooload\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -35,7 +35,7 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use context_system;
-use tool_moodleload\profiling;
+use tool_mooload\profiling;
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
@@ -63,7 +63,7 @@ class profiling_api extends external_api {
     public static function get_profiling_status(): array {
         $context = context_system::instance();
         self::validate_context($context);
-        require_capability('tool/moodleload:readmetrics', $context);
+        require_capability('tool/mooload:readmetrics', $context);
 
         $status = profiling::status();
         return [
@@ -92,7 +92,7 @@ class profiling_api extends external_api {
                 'earlyprofilingenabled).'),
             'shared' => new external_value(PARAM_BOOL, 'The administrator shares the profiling runs (list and totals).'),
             'datashared' => new external_value(PARAM_BOOL, 'The administrator also shares the call graphs of the runs.'),
-            'tagged' => new external_value(PARAM_BOOL, 'The runs are tagged with the tag sent by the MoodleLoad injectors.'),
+            'tagged' => new external_value(PARAM_BOOL, 'The runs are tagged with the tag sent by the MooLoad injectors.'),
             'extension' => new external_value(PARAM_ALPHANUMEXT, 'Profiling extension in use (empty if none).'),
             'extensionversion' => new external_value(PARAM_TEXT, 'Version of the extension in use (empty if none).'),
             'config' => new external_value(PARAM_RAW, 'JSON encoded profiling settings (empty if the runs are not shared).'),
@@ -160,13 +160,13 @@ class profiling_api extends external_api {
         ]);
         $context = context_system::instance();
         self::validate_context($context);
-        require_capability('tool/moodleload:readmetrics', $context);
+        require_capability('tool/mooload:readmetrics', $context);
 
         if (!profiling::is_shared()) {
-            throw new \moodle_exception('profilingnotshared', 'tool_moodleload');
+            throw new \moodle_exception('profilingnotshared', 'tool_mooload');
         }
         if ($params['includedata'] && !profiling::is_data_shared()) {
-            throw new \moodle_exception('profilingdatanotshared', 'tool_moodleload');
+            throw new \moodle_exception('profilingdatanotshared', 'tool_mooload');
         }
 
         $result = profiling::get_runs(
@@ -181,7 +181,7 @@ class profiling_api extends external_api {
         );
 
         if (!empty($result['runs'])) {
-            $event = \tool_moodleload\event\profiling_shared::create([
+            $event = \tool_mooload\event\profiling_shared::create([
                 'context' => $context,
                 'other' => [
                     'timestart' => $params['timestart'],

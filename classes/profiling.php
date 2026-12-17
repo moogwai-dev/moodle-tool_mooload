@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Profiling runs of the site (core profiling, table profiling), shared with MoodleLoad for the analysis of load tests.
+ * Profiling runs of the site (core profiling, table profiling), shared with MooLoad for the analysis of load tests.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload;
+namespace tool_mooload;
 
 use Throwable;
-use tool_moodleload\local\node;
+use tool_mooload\local\node;
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
@@ -41,8 +41,8 @@ use tool_moodleload\local\node;
  * - profilingsharedata : full call graph of the runs (parent==>child function names and their counters).
  * The stored url never carries the query string ; the call graph only holds function names and counters.
  *
- * The core identifies a run by its script and its time only. The MoodleLoad injectors send a tag with each request
- * (X-Moodleload-Probe header) ; it is copied to the comment of the run, so that each run can be attributed to the shot,
+ * The core identifies a run by its script and its time only. The MooLoad injectors send a tag with each request
+ * (X-Mooload-Probe header) ; it is copied to the comment of the run, so that each run can be attributed to the shot,
  * the step and the simulated user that fired the request.
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
@@ -72,7 +72,7 @@ class profiling {
      * @return bool
      */
     public static function is_shared(): bool {
-        return !empty(get_config('tool_moodleload', 'profilingshare'));
+        return !empty(get_config('tool_mooload', 'profilingshare'));
     }
 
     /**
@@ -80,7 +80,7 @@ class profiling {
      * @return bool
      */
     public static function is_data_shared(): bool {
-        return self::is_shared() && !empty(get_config('tool_moodleload', 'profilingsharedata'));
+        return self::is_shared() && !empty(get_config('tool_mooload', 'profilingsharedata'));
     }
 
     /**

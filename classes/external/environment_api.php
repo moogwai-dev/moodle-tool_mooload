@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Web service sharing the technical environment of the site with MoodleLoad.
+ * Web service sharing the technical environment of the site with MooLoad.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\external;
+namespace tool_mooload\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -34,7 +34,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use context_system;
-use tool_moodleload\environment;
+use tool_mooload\environment;
 
 /**
  * Returns the environment snapshot, limited to the categories the administrator shares (none by default).
@@ -55,13 +55,13 @@ class environment_api extends external_api {
     public static function get_environment(): array {
         $context = context_system::instance();
         self::validate_context($context);
-        require_capability('tool/moodleload:readmetrics', $context);
+        require_capability('tool/mooload:readmetrics', $context);
 
         $snapshot = (new environment())->collect();
         $shared = environment::shared_categories();
 
         if (!empty($snapshot['categories'])) {
-            $event = \tool_moodleload\event\environment_shared::create([
+            $event = \tool_mooload\event\environment_shared::create([
                 'context' => $context,
                 'other' => ['categories' => implode(',', array_keys($snapshot['categories']))],
             ]);

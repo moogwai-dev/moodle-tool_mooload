@@ -15,21 +15,21 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Event : profiling runs of the site were sent to MoodleLoad.
+ * Event : profiling runs of the site were sent to MooLoad.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\event;
+namespace tool_mooload\event;
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 /**
- * Logged at each page of profiling runs sent through tool_moodleload_get_profiling_runs.
+ * Logged at each page of profiling runs sent through tool_mooload_get_profiling_runs.
  * other : timestart, timeend, runs, includedata.
  */
 class profiling_shared extends \core\event\base {
@@ -46,7 +46,7 @@ class profiling_shared extends \core\event\base {
      * @return string
      */
     public static function get_name() {
-        return get_string('eventprofilingshared', 'tool_moodleload');
+        return get_string('eventprofilingshared', 'tool_mooload');
     }
 
     /**

@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Web-service function and service definitions for tool_moodleload.
+ * Web-service function and service definitions for tool_mooload.
  *
  * After installing or upgrading the plugin, visit
  *   Site administration → Server → Web services → External functions
- * to confirm that tool_moodleload_get_metrics is listed, then add it to
- * the "Moodle Load Monitor" service (created automatically below).
+ * to confirm that tool_mooload_get_metrics is listed, then add it to
+ * the "MooLoad Monitor" service (created automatically below).
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,9 +43,9 @@ defined('MOODLE_INTERNAL') || die();
 
 $functions = [
 
-    'tool_moodleload_get_metrics' => [
+    'tool_mooload_get_metrics' => [
         // Fully-qualified class name of the external API class.
-        'classname'     => 'tool_moodleload\external\metrics_api',
+        'classname'     => 'tool_mooload\external\metrics_api',
         // Static method that implements the function (Moodle 4.x style).
         'methodname'    => 'get_metrics',
         // Human-readable description (resolved via lang string at runtime).
@@ -60,117 +60,117 @@ $functions = [
         // Allow AJAX calls with the Moodle session : the live dashboard (amd/src/dashboard.js) refreshes through it.
         'ajax'          => true,
         // Capabilities required in the system context.
-        'capabilities'  => 'tool/moodleload:readmetrics',
+        'capabilities'  => 'tool/mooload:readmetrics',
     ],
 
-    // Load authorization handshake : MoodleLoad refuses to fire a load on a site that does not answer it.
-    'tool_moodleload_authorize_load' => [
-        'classname'     => 'tool_moodleload\external\link_api',
+    // Load authorization handshake : MooLoad refuses to fire a load on a site that does not answer it.
+    'tool_mooload_authorize_load' => [
+        'classname'     => 'tool_mooload\external\link_api',
         'methodname'    => 'authorize_load',
-        'description'   => 'Load authorization handshake with MoodleLoad (signed answer, administrator limits).',
+        'description'   => 'Load authorization handshake with MooLoad (signed answer, administrator limits).',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:readmetrics',
+        'capabilities'  => 'tool/mooload:readmetrics',
     ],
 
     // Technical environment of the site, limited to the categories the administrator shares (none by default).
-    'tool_moodleload_get_environment' => [
-        'classname'     => 'tool_moodleload\\external\\environment_api',
+    'tool_mooload_get_environment' => [
+        'classname'     => 'tool_mooload\\external\\environment_api',
         'methodname'    => 'get_environment',
         'description'   => 'Technical environment of the site (versions, Moodle, PHP, database), limited to the '.
             'categories the administrator shares, for the analysis of load tests.',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:readmetrics',
+        'capabilities'  => 'tool/mooload:readmetrics',
     ],
 
     // Profiling status : availability and activation of the profiling extensions, sharing levels. Always answered.
-    'tool_moodleload_get_profiling_status' => [
-        'classname'     => 'tool_moodleload\\external\\profiling_api',
+    'tool_mooload_get_profiling_status' => [
+        'classname'     => 'tool_mooload\\external\\profiling_api',
         'methodname'    => 'get_profiling_status',
         'description'   => 'Whether a profiling extension is loaded and enabled, and what the administrator shares '.
             'of the profiling runs.',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:readmetrics',
+        'capabilities'  => 'tool/mooload:readmetrics',
     ],
 
     // Profiling runs of a time range, only if the administrator shares them (disabled by default).
-    'tool_moodleload_get_profiling_runs' => [
-        'classname'     => 'tool_moodleload\\external\\profiling_api',
+    'tool_mooload_get_profiling_runs' => [
+        'classname'     => 'tool_mooload\\external\\profiling_api',
         'methodname'    => 'get_profiling_runs',
         'description'   => 'Profiling runs of a time range (totals, optional call graphs), only if the '.
             'administrator shares them, for the analysis of load tests.',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:readmetrics',
+        'capabilities'  => 'tool/mooload:readmetrics',
     ],
 
-    'app_moodleload_commit' => [
-        'classname'     => 'tool_moodleload\\external\\setup_api',
+    'tool_mooload_commit' => [
+        'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'commit',
         'description'   => 'Commits a file uploaded in a draft area as the load test material of a purpose.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 
-    'app_moodleload_restore_course' => [
-        'classname'     => 'tool_moodleload\\external\\setup_api',
+    'tool_mooload_restore_course' => [
+        'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'restore_course',
         'description'   => 'Restores a committed course backup into a category, '.
             'replacing the course of the same shortname.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 
-    'app_moodleload_get_course_ids' => [
-        'classname'     => 'tool_moodleload\\external\\setup_api',
+    'tool_mooload_get_course_ids' => [
+        'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'get_course_ids',
         'description'   => 'Gets the ids and context ids of the objects of a restored course that carry an idnumber.',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 
-    'app_moodleload_reset_courses' => [
-        'classname'     => 'tool_moodleload\\external\\setup_api',
+    'tool_mooload_reset_courses' => [
+        'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'reset_courses',
         'description'   => 'Resets the user data of courses (activities and structure kept), '.
             'with the defaults of the course reset form.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 
-    'app_moodleload_get_function_definitions' => [
-        'classname'     => 'tool_moodleload\\external\\wsdoc_api',
+    'tool_mooload_get_function_definitions' => [
+        'classname'     => 'tool_mooload\\external\\wsdoc_api',
         'methodname'    => 'get_function_definitions',
         'description'   => 'Describes the parameters of web service functions (types, required, '.
-            'structures), for the web service steps of MoodleLoad.',
+            'structures), for the web service steps of MooLoad.',
         'type'          => 'read',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 
-    'app_moodleload_bulk_create_install_users' => [
-        'classname'     => 'tool_moodleload\\external\\setup_api',
+    'tool_mooload_bulk_create_install_users' => [
+        'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'bulk_create_install_users',
         'description'   => 'Creates or updates the users listed in a committed CSV file.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
-        'capabilities'  => 'tool/moodleload:setuptests',
+        'capabilities'  => 'tool/mooload:setuptests',
     ],
 ];
 
@@ -186,25 +186,25 @@ $functions = [
 
 $services = [
 
-    'Moodle Load Monitor' => [
+    'MooLoad Monitor' => [
         // Internal shortname used in tokens and logs.
-        'shortname'     => 'moodleload_monitor',
+        'shortname'     => 'mooload_monitor',
         // Functions included in this service by default.
         'functions'     => [
-            'tool_moodleload_get_metrics',
-            'tool_moodleload_authorize_load',
-            'tool_moodleload_get_environment',
-            'tool_moodleload_get_profiling_status',
-            'tool_moodleload_get_profiling_runs',
-            'app_moodleload_commit',
-            'app_moodleload_restore_course',
-            'app_moodleload_bulk_create_install_users',
-            'app_moodleload_get_course_ids',
-            'app_moodleload_reset_courses',
+            'tool_mooload_get_metrics',
+            'tool_mooload_authorize_load',
+            'tool_mooload_get_environment',
+            'tool_mooload_get_profiling_status',
+            'tool_mooload_get_profiling_runs',
+            'tool_mooload_commit',
+            'tool_mooload_restore_course',
+            'tool_mooload_bulk_create_install_users',
+            'tool_mooload_get_course_ids',
+            'tool_mooload_reset_courses',
             // Discovery of the functions the token can call, and of their parameters (web service steps).
             'core_webservice_get_site_info',
-            'app_moodleload_get_function_definitions',
-            // Standard functions used by MoodleLoad to prepare a test (existence and enrolment checks).
+            'tool_mooload_get_function_definitions',
+            // Standard functions used by MooLoad to prepare a test (existence and enrolment checks).
             'core_course_get_courses_by_field',
             'core_user_get_users_by_field',
             'core_enrol_get_users_courses',

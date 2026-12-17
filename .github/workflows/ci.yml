@@ -4,7 +4,7 @@ name: Moodle Plugin CI
 
 on: [push, pull_request]
 env:
-  PLUGIN_NAME: tool_moodleload
+  PLUGIN_NAME: tool_mooload
   GIST_ID: 460aff28899b7f23f8c65951980a8891
 
 jobs:

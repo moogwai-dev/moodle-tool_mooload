@@ -15,20 +15,20 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template tool_moodleload/dashboard
+    @template tool_mooload/dashboard
 
     Host metrics dashboard of the Moodle server under test. The metrics region is refreshed by the
-    amd module tool_moodleload/dashboard, using the tool_moodleload/dashboard_metrics template.
+    amd module tool_mooload/dashboard, using the tool_mooload/dashboard_metrics template.
 
     Classes required for JS:
     * none
 
     Data attributes required for JS:
-    * data-region="tool_moodleload-metrics" : the region replaced at each refresh.
+    * data-region="tool_mooload-metrics" : the region replaced at each refresh.
 
     Context variables required for this template:
     * interval - Refresh interval in seconds
-    * Everything required by tool_moodleload/dashboard_metrics
+    * Everything required by tool_mooload/dashboard_metrics
 
     Example context (json):
     {
@@ -42,14 +42,14 @@
         "lastupdated": "Tuesday, 20 October 2026, 9:48 PM"
     }
 }}
-<div class="tool-moodleload-dashboard" data-region="tool_moodleload-dashboard">
+<div class="tool-mooload-dashboard" data-region="tool_mooload-dashboard">
     <p class="text-muted small">
-        {{#str}}dashboard_intro, tool_moodleload{{/str}}
+        {{#str}}dashboard_intro, tool_mooload{{/str}}
         &nbsp;&bull;&nbsp;
-        {{#str}}dashboard_autopolling, tool_moodleload, { "interval": {{interval}} }{{/str}}
+        {{#str}}dashboard_autopolling, tool_mooload, { "interval": {{interval}} }{{/str}}
     </p>
 
-    <div data-region="tool_moodleload-metrics">
-        {{> tool_moodleload/dashboard_metrics}}
+    <div data-region="tool_mooload-metrics">
+        {{> tool_mooload/dashboard_metrics}}
     </div>
 </div>
