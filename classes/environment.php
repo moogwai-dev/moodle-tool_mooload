@@ -15,18 +15,19 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Technical environment of the site, shared with MoodleLoad for the analysis of load tests.
+ * Technical environment of the site, shared with MooLoad for the analysis of load tests.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload;
+namespace tool_mooload;
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 use Throwable;
 
@@ -43,11 +44,18 @@ use Throwable;
  *   site size ;
  * - php : selected ini settings, extensions, OPcache and APCu statistics ;
  * - database : selected server variables and status counters, largest tables ;
- * - runtime : live counters added to the metrics during a test (PHP-FPM pool, database connections and queries).
+ * - runtime : live counters added to the metrics during a test (PHP-FPM pool, database connections and queries) ;
+ * - pageprobe : node id, peak memory, PHP time and database queries of each request of the injectors, as response
+ *   headers (see \tool_mooload\local\node).
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class environment {
     /** Shareable categories. */
-    const CATEGORIES = ['versions', 'moodle', 'php', 'database', 'runtime'];
+    const CATEGORIES = ['versions', 'moodle', 'php', 'database', 'runtime', 'pageprobe'];
 
     /** Max length of a check summary. */
     const SUMMARY_MAXLEN = 200;
@@ -118,12 +126,12 @@ class environment {
     const TOP_TABLES = 8;
 
     /**
-     * Is a category shared with MoodleLoad ?
+     * Is a category shared with MooLoad ?
      * @param string $category
      * @return bool
      */
     public static function is_shared(string $category): bool {
-        return in_array($category, self::CATEGORIES) && !empty(get_config('tool_moodleload', 'envshare_'.$category));
+        return in_array($category, self::CATEGORIES) && !empty(get_config('tool_mooload', 'envshare_'.$category));
     }
 
     /**
@@ -169,6 +177,7 @@ class environment {
             'moodlebranch' => (string) ($CFG->branch ?? ''),
             'php' => PHP_VERSION,
             'phpsapi' => PHP_SAPI,
+            'nodeid' => \tool_mooload\local\node::get_id(),
             'os' => PHP_OS_FAMILY,
             'webserver' => substr($server, 0, 64),
             'dbfamily' => $DB->get_dbfamily(),

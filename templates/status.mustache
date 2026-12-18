@@ -15,15 +15,15 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template tool_moodleload/status
+    @template tool_mooload/status
 
-    MoodleLoad engine and injectors status view.
+    MooLoad engine and injectors status view.
 
     Example context (json):
     {
-        "refreshurl": "https://moodle.example.com/admin/tool/moodleload/view.php",
-        "settingsurl": "https://moodle.example.com/admin/settings.php?section=tool_moodleload_settings",
-        "platformurl": "https://moodle.example.com/admin/tool/moodleload/login.php?sesskey=abc",
+        "refreshurl": "https://moodle.example.com/admin/tool/mooload/view.php",
+        "settingsurl": "https://moodle.example.com/admin/settings.php?section=tool_mooload_settings",
+        "platformurl": "https://moodle.example.com/admin/tool/mooload/login.php?sesskey=abc",
         "notconfigured": false,
         "haserror": false,
         "errormessage": "",
@@ -83,21 +83,21 @@
         "environment": [ {"key": "cpu", "value": "35%"}, {"key": "memory", "value": "2.1 GB"} ]
     }
 }}
-<div class="tool-moodleload-status">
+<div class="tool-mooload-status">
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <div class="text-muted small">
-            {{#hasstatus}}{{#str}} statusbuiltat, tool_moodleload, {{timestamp}} {{/str}}{{/hasstatus}}
+            {{#hasstatus}}{{#str}} statusbuiltat, tool_mooload, {{timestamp}} {{/str}}{{/hasstatus}}
         </div>
         <a class="btn btn-secondary" href="{{refreshurl}}">
-            {{#pix}} i/reload, core {{/pix}} {{#str}} refreshstatus, tool_moodleload {{/str}}
+            {{#pix}} i/reload, core {{/pix}} {{#str}} refreshstatus, tool_mooload {{/str}}
         </a>
     </div>
 
     {{#notconfigured}}
         <div class="alert alert-warning" role="alert">
-            <p class="mb-2">{{#str}} notconfigured, tool_moodleload {{/str}}</p>
-            <a class="btn btn-primary" href="{{settingsurl}}">{{#str}} gotosettings, tool_moodleload {{/str}}</a>
+            <p class="mb-2">{{#str}} notconfigured, tool_mooload {{/str}}</p>
+            <a class="btn btn-primary" href="{{settingsurl}}">{{#str}} gotosettings, tool_mooload {{/str}}</a>
         </div>
     {{/notconfigured}}
 
@@ -112,7 +112,7 @@
     {{! Engine }}
     <div class="card mb-4">
         <div class="card-header d-flex align-items-center">
-            <h3 class="h5 mb-0">{{#str}} engine, tool_moodleload {{/str}}</h3>
+            <h3 class="h5 mb-0">{{#str}} engine, tool_mooload {{/str}}</h3>
             {{#engine}}
                 <i class="icon fa {{iconclass}} fa-fw fa-lg ml-2 mr-1" title="{{badgelabel}}" aria-hidden="true"></i>
                 <span class="badge {{badgeclass}}">{{badgelabel}}</span>
@@ -121,32 +121,32 @@
         <div class="card-body">
             {{#engine}}
                 {{#hasmessage}}
-                    <p class="text-muted"><strong>{{#str}} enginemessage, tool_moodleload {{/str}}</strong> : {{message}}</p>
+                    <p class="text-muted"><strong>{{#str}} enginemessage, tool_mooload {{/str}}</strong> : {{message}}</p>
                 {{/hasmessage}}
                 <div class="row">
                     <div class="col-md-6">
                         <dl class="row mb-0">
-                            <dt class="col-sm-6">{{#str}} engineversion, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} engineversion, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{version}}</dd>
-                            <dt class="col-sm-6">{{#str}} enginelistento, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginelistento, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{listento}}</dd>
-                            <dt class="col-sm-6">{{#str}} engineport, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} engineport, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{port}}</dd>
-                            <dt class="col-sm-6">{{#str}} enginerunningsince, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginerunningsince, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{runningsince}}</dd>
                         </dl>
                     </div>
                     <div class="col-md-6">
                         <dl class="row mb-0">
-                            <dt class="col-sm-6">{{#str}} enginerunningjobs, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginerunningjobs, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{runningjobs}}</dd>
-                            <dt class="col-sm-6">{{#str}} enginestoppedjobs, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginestoppedjobs, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{stoppedjobs}}</dd>
-                            <dt class="col-sm-6">{{#str}} enginefutures, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginefutures, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{futures}}</dd>
-                            <dt class="col-sm-6">{{#str}} engineprocessedmessages, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} engineprocessedmessages, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{processedmessages}}</dd>
-                            <dt class="col-sm-6">{{#str}} enginefailedrequests, tool_moodleload {{/str}}</dt>
+                            <dt class="col-sm-6">{{#str}} enginefailedrequests, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">
                                 {{#hasfailedrequests}}<span class="text-danger font-weight-bold">{{failedrequests}}</span>{{/hasfailedrequests}}
                                 {{^hasfailedrequests}}{{failedrequests}}{{/hasfailedrequests}}
@@ -161,30 +161,30 @@
     {{! Injectors summary }}
     <div class="card mb-4">
         <div class="card-header">
-            <h3 class="h5 mb-0">{{#str}} injectors, tool_moodleload {{/str}}</h3>
+            <h3 class="h5 mb-0">{{#str}} injectors, tool_mooload {{/str}}</h3>
         </div>
         <div class="card-body">
             {{#summary}}
                 {{#noneactive}}
-                    <div class="alert alert-warning" role="alert">{{#str}} injectorsnoneactive, tool_moodleload {{/str}}</div>
+                    <div class="alert alert-warning" role="alert">{{#str}} injectorsnoneactive, tool_mooload {{/str}}</div>
                 {{/noneactive}}
                 <div class="row text-center mb-3">
                     <div class="col-4">
                         <div class="h3 mb-0">{{total}}</div>
-                        <div class="text-muted small">{{#str}} injectorstotal, tool_moodleload {{/str}}</div>
+                        <div class="text-muted small">{{#str}} injectorstotal, tool_mooload {{/str}}</div>
                     </div>
                     <div class="col-4">
                         <div class="h3 mb-0">{{enabled}}</div>
-                        <div class="text-muted small">{{#str}} injectorsenabled, tool_moodleload {{/str}}</div>
+                        <div class="text-muted small">{{#str}} injectorsenabled, tool_mooload {{/str}}</div>
                     </div>
                     <div class="col-4">
                         <div class="h3 mb-0">{{active}}</div>
-                        <div class="text-muted small">{{#str}} injectorsactive, tool_moodleload {{/str}}</div>
+                        <div class="text-muted small">{{#str}} injectorsactive, tool_mooload {{/str}}</div>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between small mb-1">
-                    <span>{{#str}} availability, tool_moodleload {{/str}}</span>
-                    <span>{{#str}} capacityfree, tool_moodleload, { "free": {{freecapacity}}, "max": {{maxcapacity}} } {{/str}} ({{ratio}}%)</span>
+                    <span>{{#str}} availability, tool_mooload {{/str}}</span>
+                    <span>{{#str}} capacityfree, tool_mooload, { "free": {{freecapacity}}, "max": {{maxcapacity}} } {{/str}} ({{ratio}}%)</span>
                 </div>
                 <div class="progress" style="height: 1.25rem;">
                     <div class="progress-bar {{barclass}}" role="progressbar" style="width: {{ratio}}%;"
@@ -202,15 +202,15 @@
                 <table class="table table-sm table-striped table-hover generaltable mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">{{#str}} injectorhost, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} injectorowner, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} injectorstate, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} injectormaxthreads, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} injectorsessions, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} injectorfreeslots, tool_moodleload {{/str}}</th>
-                            <th scope="col" style="min-width: 8rem;">{{#str}} availability, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} injectorresponsetime, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} injectormessage, tool_moodleload {{/str}}</th>
+                            <th scope="col">{{#str}} injectorhost, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} injectorowner, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} injectorstate, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} injectormaxthreads, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} injectorsessions, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} injectorfreeslots, tool_mooload {{/str}}</th>
+                            <th scope="col" style="min-width: 8rem;">{{#str}} availability, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} injectorresponsetime, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} injectormessage, tool_mooload {{/str}}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -218,7 +218,7 @@
                         <tr>
                             <td>{{hostname}}:{{port}}</td>
                             <td>
-                                {{#isglobal}}<span class="badge badge-info">{{#str}} injectorglobal, tool_moodleload {{/str}}</span>{{/isglobal}}
+                                {{#isglobal}}<span class="badge badge-info">{{#str}} injectorglobal, tool_mooload {{/str}}</span>{{/isglobal}}
                                 {{^isglobal}}<a href="{{ownerurl}}">#{{ownerid}}</a>{{/isglobal}}
                             </td>
                             <td><span class="badge {{badgeclass}}">{{badgelabel}}</span></td>
@@ -240,7 +240,7 @@
             </div>
             {{/hasinjectors}}
             {{^hasinjectors}}
-                <p class="text-muted mb-0">{{#str}} noinjectors, tool_moodleload {{/str}}</p>
+                <p class="text-muted mb-0">{{#str}} noinjectors, tool_mooload {{/str}}</p>
             {{/hasinjectors}}
         </div>
     </div>
@@ -249,7 +249,7 @@
     {{#hasenvironment}}
     <div class="card mb-4">
         <div class="card-header">
-            <h3 class="h5 mb-0">{{#str}} environment, tool_moodleload {{/str}}</h3>
+            <h3 class="h5 mb-0">{{#str}} environment, tool_mooload {{/str}}</h3>
         </div>
         <div class="card-body">
             <dl class="row mb-0">
@@ -265,7 +265,7 @@
     {{/hasstatus}}
 
     {{! My jobs }}
-    <h3 class="h4 mt-4 mb-3">{{#str}} jobs, tool_moodleload {{/str}}</h3>
+    <h3 class="h4 mt-4 mb-3">{{#str}} jobs, tool_mooload {{/str}}</h3>
 
     {{#hasjobserror}}
         <div class="alert alert-danger" role="alert">
@@ -280,21 +280,21 @@
             <div class="row text-center mb-3">
                 <div class="col-4">
                     <div class="h3 mb-0">{{campains}}</div>
-                    <div class="text-muted small">{{#str}} jobscampains, tool_moodleload {{/str}}</div>
+                    <div class="text-muted small">{{#str}} jobscampains, tool_mooload {{/str}}</div>
                 </div>
                 <div class="col-4">
                     <div class="h3 mb-0">{{tests}}</div>
-                    <div class="text-muted small">{{#str}} jobstests, tool_moodleload {{/str}}</div>
+                    <div class="text-muted small">{{#str}} jobstests, tool_mooload {{/str}}</div>
                 </div>
                 <div class="col-4">
                     <div class="h3 mb-0">{{mixes}}</div>
-                    <div class="text-muted small">{{#str}} jobsmixes, tool_moodleload {{/str}}</div>
+                    <div class="text-muted small">{{#str}} jobsmixes, tool_mooload {{/str}}</div>
                 </div>
             </div>
             <p class="small text-muted mb-3">
-                <strong>{{#str}} jobswwwroot, tool_moodleload {{/str}}</strong> : {{wwwroot}}
+                <strong>{{#str}} jobswwwroot, tool_mooload {{/str}}</strong> : {{wwwroot}}
                 {{#hassitenames}}
-                    <br><strong>{{#str}} jobssites, tool_moodleload {{/str}}</strong> :
+                    <br><strong>{{#str}} jobssites, tool_mooload {{/str}}</strong> :
                     {{#sitenames}}<span class="badge badge-light border mr-1">{{name}}</span>{{/sitenames}}
                 {{/hassitenames}}
             </p>
@@ -304,16 +304,16 @@
                 <table class="table table-sm table-striped table-hover generaltable mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">{{#str}} jobid, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} jobname, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} jobtype, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} jobstatus, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} jobinstance, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} jobsite, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} jobsize, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} jobtimestart, tool_moodleload {{/str}}</th>
-                            <th scope="col">{{#str}} jobtimecreated, tool_moodleload {{/str}}</th>
-                            <th scope="col" class="text-right">{{#str}} jobuser, tool_moodleload {{/str}}</th>
+                            <th scope="col">{{#str}} jobid, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} jobname, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} jobtype, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} jobstatus, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} jobinstance, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} jobsite, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} jobsize, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} jobtimestart, tool_mooload {{/str}}</th>
+                            <th scope="col">{{#str}} jobtimecreated, tool_mooload {{/str}}</th>
+                            <th scope="col" class="text-right">{{#str}} jobuser, tool_mooload {{/str}}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -322,7 +322,7 @@
                             <td>{{id}}</td>
                             <td style="padding-left: {{indent}}rem;">
                                 {{#ischild}}<span class="text-muted" aria-hidden="true">&#8627;</span> {{/ischild}}{{name}}
-                                {{#hasparent}}<span class="small text-muted">({{#str}} jobparent, tool_moodleload {{/str}} {{parentid}})</span>{{/hasparent}}
+                                {{#hasparent}}<span class="small text-muted">({{#str}} jobparent, tool_mooload {{/str}} {{parentid}})</span>{{/hasparent}}
                             </td>
                             <td><span class="badge {{jobtypeclass}}">{{jobtypelabel}}</span></td>
                             <td><span class="badge {{statusclass}}">{{statuslabel}}</span></td>
@@ -338,11 +338,11 @@
                 </table>
             </div>
             {{#truncated}}
-                <p class="small text-muted mt-2 mb-0">{{#str}} jobstruncated, tool_moodleload, {{maxjobs}} {{/str}}</p>
+                <p class="small text-muted mt-2 mb-0">{{#str}} jobstruncated, tool_mooload, {{maxjobs}} {{/str}}</p>
             {{/truncated}}
             {{/hasrows}}
             {{^hasrows}}
-                <p class="text-muted mb-0">{{#str}} jobsnone, tool_moodleload {{/str}}</p>
+                <p class="text-muted mb-0">{{#str}} jobsnone, tool_mooload {{/str}}</p>
             {{/hasrows}}
         </div>
     </div>
@@ -353,9 +353,9 @@
     {{#hasjobs}}
     <div class="mt-4 mb-2 text-center">
         <a class="btn btn-primary" href="{{platformurl}}" target="_blank" rel="noopener">
-            <i class="icon fa fa-external-link fa-fw" aria-hidden="true"></i>{{#str}} platformlink, tool_moodleload {{/str}}
+            <i class="icon fa fa-external-link fa-fw" aria-hidden="true"></i>{{#str}} platformlink, tool_mooload {{/str}}
         </a>
-        <p class="small text-muted mt-2 mb-0">{{#str}} platformlink_desc, tool_moodleload {{/str}}</p>
+        <p class="small text-muted mt-2 mb-0">{{#str}} platformlink_desc, tool_mooload {{/str}}</p>
     </div>
     {{/hasjobs}}
 </div>

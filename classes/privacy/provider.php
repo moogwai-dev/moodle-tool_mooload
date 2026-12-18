@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Privacy null provider for tool_moodleload.
+ * Privacy null provider for tool_mooload.
  *
  * This plugin collects **host-level system metrics only** (CPU, memory,
  * network I/O, process count).  It does not store, transmit, or process
@@ -26,22 +26,23 @@
  * tool that the plugin holds no user data.  This declaration is also a
  * prerequisite for Moodle Marketplace approval.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-namespace tool_moodleload\privacy;
+
+namespace tool_mooload\privacy;
 
 use core_privacy\local\metadata\null_provider;
 
 /**
- * Privacy provider declaring that tool_moodleload holds no user data.
+ * Privacy provider declaring that tool_mooload holds no user data.
  */
 class provider implements null_provider {
     /**
      * Return the language-string key that describes why no user data is stored.
      *
-     * The string 'privacy:metadata' must exist in lang/en/tool_moodleload.php.
+     * The string 'privacy:metadata' must exist in lang/en/tool_mooload.php.
      *
      * @return string  Component-relative string identifier.
      */

@@ -18,26 +18,31 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload\external;
+namespace tool_mooload\external;
 
-use external_api;
-use external_function_parameters;
-use external_multiple_structure;
-use external_single_structure;
-use external_value;
+defined('MOODLE_INTERNAL') || die();
+
+// Moodle 4.1 : aliases of the core_external classes (loads lib/externallib.php).
+require_once(__DIR__.'/../../externallib_compat.php');
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_single_structure;
+use core_external\external_value;
 
 /**
- * Publishes the parameter definitions of web service functions, so that MoodleLoad can propose an adaptive form
+ * Publishes the parameter definitions of web service functions, so that MooLoad can propose an adaptive form
  * to the author of a web service step (name of the parameters, types, required or not, structures and lists).
  * No standard web service gives this information : the documentation page of Moodle works with a web session.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class wsdoc_api extends external_api {
     /** @var string Capability required to call the function. */
-    const CAPABILITY = 'tool/moodleload:setuptests';
+    const CAPABILITY = 'tool/mooload:setuptests';
 
     /** @var int Maximum number of functions described by one call. */
     const MAXFUNCTIONS = 20;
@@ -76,7 +81,7 @@ class wsdoc_api extends external_api {
         foreach (array_slice(array_unique($params['names']), 0, self::MAXFUNCTIONS) as $name) {
             $entry = ['name' => $name, 'found' => 0, 'description' => '', 'definition' => ''];
             try {
-                $info = \core_external\external_api::external_function_info($name, IGNORE_MISSING);
+                $info = external_api::external_function_info($name, IGNORE_MISSING);
                 if ($info && !empty($info->parameters_desc)) {
                     $entry['found'] = 1;
                     $entry['description'] = (string)($info->description ?? '');
@@ -107,7 +112,7 @@ class wsdoc_api extends external_api {
 
     /**
      * Converts an external description into a plain tree.
-     * @param \core_external\external_description $desc
+     * @param external_description $desc
      * @param int $depth
      * @return array
      */

@@ -15,10 +15,10 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template tool_moodleload/dashboard_metrics
+    @template tool_mooload/dashboard_metrics
 
     Metric cards, network table and timestamp of the host metrics dashboard. Rendered by the server for the
-    first display, then by the amd module tool_moodleload/dashboard at each refresh.
+    first display, then by the amd module tool_mooload/dashboard at each refresh.
 
     Context variables required for this template:
     * error - Last error of the metrics collector, empty when none
@@ -50,7 +50,7 @@
 <div class="row">
     <div class="col-md-3 mb-3">
         <div class="card h-100">
-            <div class="card-header"><strong>{{#str}}metric_cpu, tool_moodleload{{/str}}</strong></div>
+            <div class="card-header"><strong>{{#str}}metric_cpu, tool_mooload{{/str}}</strong></div>
             <div class="card-body text-center">
                 {{#cpu}}
                 <div class="display-4 fw-bold font-weight-bold" data-metric="cpu">
@@ -58,14 +58,14 @@
                     {{^available}}<span class="text-muted">&mdash;</span>{{/available}}
                 </div>
                 {{/cpu}}
-                <p class="text-muted small mt-1">{{#str}}metric_cpu_hint, tool_moodleload{{/str}}</p>
+                <p class="text-muted small mt-1">{{#str}}metric_cpu_hint, tool_mooload{{/str}}</p>
             </div>
         </div>
     </div>
 
     <div class="col-md-3 mb-3">
         <div class="card h-100">
-            <div class="card-header"><strong>{{#str}}metric_memory, tool_moodleload{{/str}}</strong></div>
+            <div class="card-header"><strong>{{#str}}metric_memory, tool_mooload{{/str}}</strong></div>
             <div class="card-body text-center">
                 {{#memory}}
                 {{#available}}
@@ -82,7 +82,7 @@
 
     <div class="col-md-3 mb-3">
         <div class="card h-100">
-            <div class="card-header"><strong>{{#str}}metric_load, tool_moodleload{{/str}}</strong></div>
+            <div class="card-header"><strong>{{#str}}metric_load, tool_mooload{{/str}}</strong></div>
             <div class="card-body text-center">
                 {{#load}}
                 {{#available}}
@@ -105,13 +105,13 @@
 
     <div class="col-md-3 mb-3">
         <div class="card h-100">
-            <div class="card-header"><strong>{{#str}}metric_processes, tool_moodleload{{/str}}</strong></div>
+            <div class="card-header"><strong>{{#str}}metric_processes, tool_mooload{{/str}}</strong></div>
             <div class="card-body text-center">
                 {{#processes}}
                 {{#available}}
                 <div class="display-4 fw-bold font-weight-bold">{{total}}</div>
                 <p class="text-muted small mt-1">
-                    {{#str}}metric_procs_detail, tool_moodleload, { "running": {{running}}, "blocked": {{blocked}} }{{/str}}
+                    {{#str}}metric_procs_detail, tool_mooload, { "running": {{running}}, "blocked": {{blocked}} }{{/str}}
                 </p>
                 {{/available}}
                 {{^available}}
@@ -124,19 +124,19 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header"><strong>{{#str}}metric_network, tool_moodleload{{/str}}</strong></div>
+    <div class="card-header"><strong>{{#str}}metric_network, tool_mooload{{/str}}</strong></div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
                 <thead class="table-light thead-light">
                     <tr>
-                        <th>{{#str}}net_interface, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_rx_bps, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_tx_bps, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_rx_total, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_tx_total, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_rx_err, tool_moodleload{{/str}}</th>
-                        <th class="text-end text-right">{{#str}}net_tx_err, tool_moodleload{{/str}}</th>
+                        <th>{{#str}}net_interface, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_rx_bps, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_tx_bps, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_rx_total, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_tx_total, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_rx_err, tool_mooload{{/str}}</th>
+                        <th class="text-end text-right">{{#str}}net_tx_err, tool_mooload{{/str}}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -156,7 +156,7 @@
                     {{/hasrows}}
                     {{^hasrows}}
                     <tr>
-                        <td colspan="7" class="text-center text-muted">{{#str}}error_proc_unavailable, tool_moodleload{{/str}}</td>
+                        <td colspan="7" class="text-center text-muted">{{#str}}error_proc_unavailable, tool_mooload{{/str}}</td>
                     </tr>
                     {{/hasrows}}
                     {{/network}}
@@ -167,6 +167,6 @@
 </div>
 
 <p class="text-muted text-end text-right small">
-    {{#str}}dashboard_last_updated, tool_moodleload{{/str}}
+    {{#str}}dashboard_last_updated, tool_mooload{{/str}}
     <span data-metric="lastupdated">{{lastupdated}}</span>
 </p>

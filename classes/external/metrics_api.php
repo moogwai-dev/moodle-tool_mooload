@@ -15,34 +15,41 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * External web-service implementation for tool_moodleload.
+ * External web-service implementation for tool_mooload.
  *
  * This class is a pure sensor: it collects host metrics and returns them to
  * the caller. No data is stored inside Moodle; persistence is the caller's
  * responsibility (e.g. the Moogwai load-testing engine stores snapshots in
  * its own database).
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\external;
+namespace tool_mooload\external;
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once("{$CFG->libdir}/externallib.php");
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
-use external_api;
-use external_function_parameters;
-use external_multiple_structure;
-use external_single_structure;
-use external_value;
-use tool_moodleload\metrics;
+// Moodle 4.1 : aliases of the core_external classes (loads lib/externallib.php).
+require_once(__DIR__.'/../../externallib_compat.php');
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_single_structure;
+use core_external\external_value;
+use tool_mooload\metrics;
 use context_system;
 
 /**
  * External API class exposing host system metrics over Moodle web services.
+ *
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class metrics_api extends external_api {
     // Parameter description.
@@ -74,7 +81,7 @@ class metrics_api extends external_api {
 
         $context = context_system::instance();
         self::validate_context($context);
-        require_capability('tool/moodleload:readmetrics', $context);
+        require_capability('tool/mooload:readmetrics', $context);
 
         // Collect.
         $collector = new metrics();
@@ -96,6 +103,7 @@ class metrics_api extends external_api {
             'cpu_percent' => ($cpu !== null && $cpu >= 0) ? $cpu : -1.0,
             'error'       => $collector->lasterror ?? '',
             'hostname'    => substr((string)(gethostname() ?: ''), 0, 64),
+            'nodeid'      => \tool_mooload\local\node::get_id(),
         ];
 
         $result['memory'] = $memory ? [
@@ -139,7 +147,7 @@ class metrics_api extends external_api {
         $result['network'] = $netlist;
 
         // Live counters (PHP-FPM, database), only when the administrator shares the runtime category.
-        $runtime = \tool_moodleload\environment::runtime_counters();
+        $runtime = \tool_mooload\environment::runtime_counters();
         if ($runtime !== null) {
             $result['runtime'] = $runtime;
         }
@@ -207,6 +215,12 @@ class metrics_api extends external_api {
             'hostname' => new external_value(
                 PARAM_TEXT,
                 'Name of the host that produced the snapshot (cluster nodes).',
+                VALUE_OPTIONAL,
+                ''
+            ),
+            'nodeid' => new external_value(
+                PARAM_ALPHANUM,
+                'Stable id of the node that produced the snapshot (salted hash of the host name).',
                 VALUE_OPTIONAL,
                 ''
             ),

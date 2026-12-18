@@ -15,20 +15,23 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Event : the technical environment of the site was sent to MoodleLoad.
+ * Event : the technical environment of the site was sent to MooLoad.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\event;
+namespace tool_mooload\event;
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 /**
- * Logged at each environment snapshot sent through tool_moodleload_get_environment. other : categories.
+ * Logged at each environment snapshot sent through tool_mooload_get_environment. other : categories.
  */
 class environment_shared extends \core\event\base {
-
     /**
      * Init method.
      */
@@ -42,7 +45,7 @@ class environment_shared extends \core\event\base {
      * @return string
      */
     public static function get_name() {
-        return get_string('eventenvironmentshared', 'tool_moodleload');
+        return get_string('eventenvironmentshared', 'tool_mooload');
     }
 
     /**
