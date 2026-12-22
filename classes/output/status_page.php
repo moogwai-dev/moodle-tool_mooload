@@ -18,7 +18,7 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload\output;
+namespace tool_mooload\output;
 
 // phpcs:disable moodle.Commenting.ValidTags.Invalid
 
@@ -28,14 +28,14 @@ use renderer_base;
 use moodle_url;
 
 /**
- * Prepares the data of the engine status view for the tool_moodleload/status template.
+ * Prepares the data of the engine status view for the tool_mooload/status template.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class status_page implements renderable, templatable {
-    /** @var \stdClass|null The decoded app_moodleload_get_engine_status response. */
+    /** @var \stdClass|null The decoded tool_mooload_get_engine_status response. */
     protected $status;
 
     /** @var string|null Error message to display instead of the status. */
@@ -44,7 +44,7 @@ class status_page implements renderable, templatable {
     /** @var bool True when the front URL or token is missing. */
     protected $notconfigured;
 
-    /** @var \stdClass|null The decoded app_moodleload_get_my_jobs response. */
+    /** @var \stdClass|null The decoded tool_mooload_get_my_jobs response. */
     protected $jobs;
 
     /** @var string|null Error message of the jobs call. */
@@ -85,8 +85,8 @@ class status_page implements renderable, templatable {
      * @return string
      */
     protected static function enum_label(string $key, string $raw): string {
-        if (get_string_manager()->string_exists($key, 'tool_moodleload')) {
-            return get_string($key, 'tool_moodleload');
+        if (get_string_manager()->string_exists($key, 'tool_mooload')) {
+            return get_string($key, 'tool_mooload');
         }
         return $raw;
     }
@@ -264,7 +264,7 @@ class status_page implements renderable, templatable {
     protected static function badge(string $type, string $stringkey): array {
         return [
             'class' => 'badge-'.$type,
-            'label' => get_string($stringkey, 'tool_moodleload'),
+            'label' => get_string($stringkey, 'tool_mooload'),
         ];
     }
 
@@ -279,10 +279,10 @@ class status_page implements renderable, templatable {
      */
     public function export_for_template(renderer_base $output): array {
         $data = [
-            'refreshurl' => (new moodle_url('/admin/tool/moodleload/view.php'))->out(false),
-            'settingsurl' => (new moodle_url('/admin/settings.php', ['section' => 'tool_moodleload']))->out(false),
+            'refreshurl' => (new moodle_url('/admin/tool/mooload/view.php'))->out(false),
+            'settingsurl' => (new moodle_url('/admin/settings.php', ['section' => 'tool_mooload']))->out(false),
             // The login url is asked to the front end only when the link is followed (one time, short lived ticket).
-            'platformurl' => (new moodle_url('/admin/tool/moodleload/login.php', ['sesskey' => sesskey()]))->out(false),
+            'platformurl' => (new moodle_url('/admin/tool/mooload/login.php', ['sesskey' => sesskey()]))->out(false),
             'notconfigured' => $this->notconfigured,
             'haserror' => !empty($this->error),
             'errormessage' => $this->error,

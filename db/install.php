@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Post install steps of tool_moodleload : provisioning of the MoodleLoad engine account.
+ * Post install steps of tool_mooload : provisioning of the MooLoad engine account.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,8 +28,8 @@
  *
  * @return bool
  */
-function xmldb_tool_moodleload_install() {
-    \tool_moodleload\local\provisioning::install();
+function xmldb_tool_mooload_install() {
+    \tool_mooload\local\provisioning::install();
     return true;
 }
 
@@ -38,6 +38,6 @@ function xmldb_tool_moodleload_install() {
  *
  * @return bool
  */
-function xmldb_tool_moodleload_install_recovery() {
-    return xmldb_tool_moodleload_install();
+function xmldb_tool_mooload_install_recovery() {
+    return xmldb_tool_mooload_install();
 }

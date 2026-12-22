@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Monitoring dashboard for tool_moodleload.
+ * Monitoring dashboard for tool_mooload.
  *
  * Displays real-time host metrics (CPU, memory, load averages, process count,
  * network I/O) directly in the Moodle UI.  The page auto-refreshes every
@@ -27,9 +27,9 @@
  *     (last login, active sessions, running test campaigns).
  *   - Historical sparklines using the MUC ring-buffer of past readings.
  *
- * Access is controlled by the tool_moodleload:readmetrics capability.
+ * Access is controlled by the tool_mooload:readmetrics capability.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,24 +43,24 @@ require_once($CFG->libdir.'/adminlib.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('tool/moodleload:readmetrics', $context);
+require_capability('tool/mooload:readmetrics', $context);
 
 $PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/admin/tool/moodleload/index.php'));
-$PAGE->set_title(get_string('pluginname', 'tool_moodleload'));
-$PAGE->set_heading(get_string('pluginname', 'tool_moodleload'));
+$PAGE->set_url(new moodle_url('/admin/tool/mooload/index.php'));
+$PAGE->set_title(get_string('pluginname', 'tool_mooload'));
+$PAGE->set_heading(get_string('pluginname', 'tool_mooload'));
 $PAGE->set_pagelayout('admin');
 
 // First snapshot, taken by the server so that the page is not blank on load.
-$collector = new \tool_moodleload\metrics();
+$collector = new \tool_mooload\metrics();
 $snapshot = $collector->collect_all();
 
 // Refresh interval in seconds (cache_ttl setting, 5 s by default).
-$interval = (int)get_config('tool_moodleload', 'cache_ttl') ?: 5;
+$interval = (int)get_config('tool_mooload', 'cache_ttl') ?: 5;
 
-$PAGE->requires->js_call_amd('tool_moodleload/dashboard', 'init', [$interval]);
+$PAGE->requires->js_call_amd('tool_mooload/dashboard', 'init', [$interval]);
 
-$dashboard = new \tool_moodleload\output\dashboard_page($snapshot, $collector->lasterror, $interval);
+$dashboard = new \tool_mooload\output\dashboard_page($snapshot, $collector->lasterror, $interval);
 
 echo $OUTPUT->header();
 echo $OUTPUT->render($dashboard);

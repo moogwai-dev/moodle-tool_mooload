@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * MUC (Moodle Universal Cache) area definitions for tool_moodleload.
+ * MUC (Moodle Universal Cache) area definitions for tool_mooload.
  *
  * The "metrics" application cache holds a brief snapshot of /proc/stat CPU
  * counters between web-service calls.  Using an application cache (not a
@@ -27,7 +27,7 @@
  * so the snapshot stays fresh enough to give meaningful CPU deltas without
  * hammering the /proc filesystem.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -52,6 +52,6 @@ $definitions = [
         'simplekeys'     => true,
         'simpledata'     => true,
         // Invalidate when the plugin is upgraded.
-        'invalidationevents' => ['tool_moodleload_upgrade'],
+        'invalidationevents' => ['tool_mooload_upgrade'],
     ],
 ];

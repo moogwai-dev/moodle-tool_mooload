@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * System metric collection for tool_moodleload.
+ * System metric collection for tool_mooload.
  *
  * All methods read kernel-exported data from the /proc virtual filesystem
  * (Linux only) and from PHP built-ins that are available cross-platform.
@@ -28,15 +28,15 @@
  * different PHP workers can all contribute to an accurate reading.
  *
  * Usage example:
- *   $collector = new \tool_moodleload\metrics();
+ *   $collector = new \tool_mooload\metrics();
  *   $data = $collector->collect_all();
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload;
+namespace tool_mooload;
 
 // phpcs:disable moodle.Commenting.ValidTags.Invalid
 
@@ -47,7 +47,7 @@ class metrics {
     // MUC cache keys.
 
     /** Cache area name (defined in db/caches.php). */
-    const CACHE_AREA = 'tool_moodleload';
+    const CACHE_AREA = 'tool_mooload';
 
     /** Cache key for the previous CPU /proc/stat snapshot. */
     const CACHE_KEY_CPU_SNAP = 'cpu_snapshot';

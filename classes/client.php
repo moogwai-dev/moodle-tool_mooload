@@ -18,27 +18,27 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload;
+namespace tool_mooload;
 
 // phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
- * Minimal client for the MoodleLoad front end web services.
+ * Minimal client for the MooLoad front end web services.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class client {
     /** @var string The web service function giving the engine status. */
-    const WSFUNCTION_ENGINE_STATUS = 'app_moodleload_get_engine_status';
+    const WSFUNCTION_ENGINE_STATUS = 'tool_mooload_get_engine_status';
 
     /** @var string The web service function giving the jobs of the token owner. */
-    const WSFUNCTION_MY_JOBS = 'app_moodleload_get_my_jobs';
+    const WSFUNCTION_MY_JOBS = 'tool_mooload_get_my_jobs';
 
     /** @var string The web service function giving a one time login url on the account of the site owner. */
-    const WSFUNCTION_SITE_LOGIN_URL = 'app_moodleload_get_site_login_url';
+    const WSFUNCTION_SITE_LOGIN_URL = 'tool_mooload_get_site_login_url';
 
     /** @var string Path of the REST entry point, relative to the front URL. */
     const REST_PATH = '/webservice/rest/server.php';
@@ -48,14 +48,14 @@ class client {
      * @return bool
      */
     public static function is_configured(): bool {
-        $config = get_config('tool_moodleload');
+        $config = get_config('tool_mooload');
         return !empty($config->frontendurl) && !empty($config->token);
     }
 
     /**
-     * Calls the app_moodleload_get_engine_status web service and returns the decoded response.
+     * Calls the tool_mooload_get_engine_status web service and returns the decoded response.
      *
-     * @return \stdClass the decoded response, structured as app_moodleload_get_engine_status.response.schema.json
+     * @return \stdClass the decoded response, structured as tool_mooload_get_engine_status.response.schema.json
      * @throws \moodle_exception on configuration, transport or protocol error.
      */
     public static function get_engine_status(): \stdClass {
@@ -65,9 +65,9 @@ class client {
     }
 
     /**
-     * Calls the app_moodleload_get_my_jobs web service and returns the decoded response.
+     * Calls the tool_mooload_get_my_jobs web service and returns the decoded response.
      *
-     * @return \stdClass the decoded response, structured as app_moodleload_get_my_jobs.response.schema.json
+     * @return \stdClass the decoded response, structured as tool_mooload_get_my_jobs.response.schema.json
      * @throws \moodle_exception on configuration, transport or protocol error.
      */
     public static function get_my_jobs(): \stdClass {
@@ -79,8 +79,8 @@ class client {
     }
 
     /**
-     * Calls the app_moodleload_get_site_login_url web service : a one time, short lived ticket that logs in
-     * the MoodleLoad front end with the account of the owner of the site registered with this wwwroot.
+     * Calls the tool_mooload_get_site_login_url web service : a one time, short lived ticket that logs in
+     * the MooLoad front end with the account of the owner of the site registered with this wwwroot.
      * The returned loginurl is built on the front end url setting of this plugin.
      *
      * @return \stdClass loginurl, ticket, sitename, ownerfullname, expires
@@ -102,7 +102,7 @@ class client {
             $ticket = (string)($query['ticket'] ?? '');
         }
         if (!preg_match('~^[A-Za-z0-9_.+/=-]+$~', $ticket)) {
-            throw new \moodle_exception('invalidresponse', 'tool_moodleload', '', null, 'No usable login ticket in the response.');
+            throw new \moodle_exception('invalidresponse', 'tool_mooload', '', null, 'No usable login ticket in the response.');
         }
 
         $loginpath = (string)($response->loginpath ?? '/login/index.php');
@@ -110,7 +110,7 @@ class client {
             $loginpath = '/login/index.php';
         }
 
-        $frontendurl = rtrim((string)get_config('tool_moodleload', 'frontendurl'), '/');
+        $frontendurl = rtrim((string)get_config('tool_mooload', 'frontendurl'), '/');
         $response->loginurl = $frontendurl.$loginpath.'?ticket='.rawurlencode($ticket);
 
         return $response;
@@ -133,7 +133,7 @@ class client {
             $received = implode(', ', array_keys(get_object_vars($response)));
             throw new \moodle_exception(
                 'invalidresponse',
-                'tool_moodleload',
+                'tool_mooload',
                 '',
                 null,
                 'Missing properties in the response: '.implode(', ', $missing).'. Received properties: '.$received
@@ -180,7 +180,7 @@ class client {
         if (isset($options['CURLOPT_PASSWORD'])) {
             $options['CURLOPT_PASSWORD'] = self::mask($options['CURLOPT_PASSWORD']);
         }
-        $out = "tool_moodleload: POST {$url}\n";
+        $out = "tool_mooload: POST {$url}\n";
         $out .= "Params: ".self::dump($params)."\n";
         $out .= "Curl options: ".self::dump($options)."\n";
         debug_trace($out, TRACE_DEBUG);
@@ -198,7 +198,7 @@ class client {
         $sentheaders = preg_replace('/^(Authorization:\s*\S+)\s+.*$/mi', '$1 ***', $sentheaders);
         unset($info['request_header']);
 
-        $out = "tool_moodleload: answer\n";
+        $out = "tool_mooload: answer\n";
         $out .= "Curl errno: ".$curl->get_errno().' '.($curl->error ?? '')."\n";
         $out .= "Request headers sent:\n".$sentheaders."\n";
         $out .= "Curl info: ".self::dump($info)."\n";
@@ -255,7 +255,7 @@ class client {
         if ($start !== false && $end !== false && $end > $start) {
             $response = json_decode(substr($body, $start, $end - $start + 1));
             if (is_object($response)) {
-                debugging('tool_moodleload: the MoodleLoad front end sent extra output around the JSON response: '
+                debugging('tool_mooload: the MooLoad front end sent extra output around the JSON response: '
                     .s(\core_text::substr(substr($body, 0, $start), 0, 500)), DEBUG_DEVELOPER);
                 return $response;
             }
@@ -310,7 +310,7 @@ class client {
     }
 
     /**
-     * Calls a web service function of the MoodleLoad front end.
+     * Calls a web service function of the MooLoad front end.
      * The token is sent in the POST body, never in the URL.
      *
      * @param string $wsfunction the web service function name
@@ -325,10 +325,10 @@ class client {
         require_once($CFG->libdir.'/filelib.php');
 
         if (!self::is_configured()) {
-            throw new \moodle_exception('notconfigured', 'tool_moodleload');
+            throw new \moodle_exception('notconfigured', 'tool_mooload');
         }
 
-        $config = get_config('tool_moodleload');
+        $config = get_config('tool_mooload');
         $timeout = max(1, (int)($config->timeout ?? 10));
         $url = rtrim($config->frontendurl, '/').self::REST_PATH;
 
@@ -363,13 +363,13 @@ class client {
         }
 
         if ($curl->get_errno()) {
-            throw new \moodle_exception('requestfailed', 'tool_moodleload', '', s($curl->error));
+            throw new \moodle_exception('requestfailed', 'tool_mooload', '', s($curl->error));
         }
         $info = $curl->get_info();
         $httpcode = (int)($info['http_code'] ?? 0);
         if ($httpcode == 401) {
             // Rejected by the HTTP authentication protecting the front end (before Moodle's web service layer).
-            throw new \moodle_exception('httpautherror', 'tool_moodleload');
+            throw new \moodle_exception('httpautherror', 'tool_mooload');
         }
         if ($httpcode >= 400) {
             // A web service error envelope may come with an error status : report it when present.
@@ -378,7 +378,7 @@ class client {
                 $message = s($errorresponse->message ?? $errorresponse->errorcode ?? $errorresponse->exception);
                 throw new \moodle_exception(
                     'wserror',
-                    'tool_moodleload',
+                    'tool_mooload',
                     '',
                     $message,
                     'HTTP code: '.$httpcode.(isset($errorresponse->debuginfo) ? ' | '.$errorresponse->debuginfo : '')
@@ -386,7 +386,7 @@ class client {
             }
             throw new \moodle_exception(
                 'httperror',
-                'tool_moodleload',
+                'tool_mooload',
                 '',
                 $httpcode,
                 self::describe_raw_response($wsfunction, $info, (string)$raw)
@@ -398,11 +398,11 @@ class client {
             // An XML answer is the web service error envelope when the JSON format was not honoured.
             $xmlerror = self::parse_xml_exception((string)$raw);
             if ($xmlerror !== null) {
-                throw new \moodle_exception('wserror', 'tool_moodleload', '', s($xmlerror));
+                throw new \moodle_exception('wserror', 'tool_mooload', '', s($xmlerror));
             }
             throw new \moodle_exception(
                 'invalidresponse',
-                'tool_moodleload',
+                'tool_mooload',
                 '',
                 null,
                 self::describe_raw_response($wsfunction, $info, (string)$raw)
@@ -411,7 +411,7 @@ class client {
         // Moodle web service error envelope.
         if (!empty($response->exception)) {
             $message = s($response->message ?? $response->errorcode ?? $response->exception);
-            throw new \moodle_exception('wserror', 'tool_moodleload', '', $message);
+            throw new \moodle_exception('wserror', 'tool_mooload', '', $message);
         }
 
         return $response;

@@ -18,40 +18,40 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload\local;
+namespace tool_mooload\local;
 
 /**
- * Provisioning of the account used by the MoodleLoad engine to talk to this site.
+ * Provisioning of the account used by the MooLoad engine to talk to this site.
  *
  * Every step is idempotent, so the sequence can be replayed (install recovery, upgrade) without side effect.
  * What the plugin creates itself is recorded in its configuration, and only that is removed at uninstall :
  * an account or a role that existed before the plugin is never deleted.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provisioning {
     /** @var string The component name. */
-    const COMPONENT = 'tool_moodleload';
+    const COMPONENT = 'tool_mooload';
 
     /** @var string Username of the engine account. */
-    const USERNAME = 'moodleload';
+    const USERNAME = 'mooload';
 
-    /** @var string First name of the engine account (the full name reads "Moodle Load Test Engine"). */
-    const FIRSTNAME = 'Moodle Load Test';
+    /** @var string First name of the engine account (the full name reads "MooLoad Test Engine"). */
+    const FIRSTNAME = 'MooLoad Test';
 
     /** @var string Last name of the engine account. */
     const LASTNAME = 'Engine';
 
     /** @var string Fake address : the .invalid top level domain is reserved (RFC 2606), nothing is ever delivered. */
-    const EMAIL = 'moodleload@moodleload.invalid';
+    const EMAIL = 'mooload@mooload.invalid';
 
     /** @var string Shortname of the web service the account is allowed to call. */
-    const SERVICE = 'moodleload_monitor';
+    const SERVICE = 'mooload_monitor';
 
     /** @var string Shortname of the role giving the right to use the REST protocol. */
-    const ROLESHORTNAME = 'moodleloadws';
+    const ROLESHORTNAME = 'mooloadws';
 
     /** @var string Lifetime of the initial token, as understood by strtotime(). */
     const TOKENLIFETIME = '+3 months';
@@ -107,7 +107,7 @@ class provisioning {
 
         self::remove_category();
         // The committed load test files are removed with the plugin.
-        get_file_storage()->delete_area_files(\context_system::instance()->id, 'app_moodleload');
+        get_file_storage()->delete_area_files(\context_system::instance()->id, 'tool_mooload');
 
         $roleid = (int)get_config(self::COMPONENT, 'provisionedroleid');
         if ($roleid && $DB->record_exists('role', ['id' => $roleid])) {
@@ -134,7 +134,7 @@ class provisioning {
             return;
         }
 
-        $name = get_string_manager()->get_string('moodleloadcategoryname', self::COMPONENT, null, $CFG->lang);
+        $name = get_string_manager()->get_string('mooloadcategoryname', self::COMPONENT, null, $CFG->lang);
         $existing = $DB->get_record('course_categories', ['name' => $name, 'parent' => 0]);
         if ($existing) {
             set_config('provisionedcategoryid', $existing->id, self::COMPONENT);
@@ -160,7 +160,7 @@ class provisioning {
             return;
         }
         if ($category->get_courses_count() > 0 || $category->has_children()) {
-            debugging('tool_moodleload: the category of the load tests is not empty, it has been kept.', DEBUG_DEVELOPER);
+            debugging('tool_mooload: the category of the load tests is not empty, it has been kept.', DEBUG_DEVELOPER);
             return;
         }
         $category->delete_full(false);
@@ -246,7 +246,7 @@ class provisioning {
         if ($manager) {
             role_assign($manager->id, $user->id, $context->id, self::COMPONENT);
         } else {
-            $message = 'tool_moodleload: no role of the manager archetype, the engine account has no management rights.';
+            $message = 'tool_mooload: no role of the manager archetype, the engine account has no management rights.';
             debugging($message, DEBUG_NORMAL);
         }
 
@@ -310,7 +310,8 @@ class provisioning {
             );
         }
 
-        // Moodle 4.1 has no core_external\util : the token is created by the legacy function, then named.
+        // Moodle 4.1 has no core_external\util : the token is created by the legacy function, then named, only
+        // when the table has the name column (added in Moodle 4.3).
         $token = \external_generate_token(
             EXTERNAL_TOKEN_PERMANENT,
             (int)$service->id,
@@ -319,7 +320,9 @@ class provisioning {
             strtotime(self::TOKENLIFETIME),
             ''
         );
-        $DB->set_field('external_tokens', 'name', $name, ['token' => $token]);
+        if (array_key_exists('name', $DB->get_columns('external_tokens'))) {
+            $DB->set_field('external_tokens', 'name', $name, ['token' => $token]);
+        }
         return $token;
     }
 }

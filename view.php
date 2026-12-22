@@ -17,7 +17,7 @@
 /**
  * Engine and injectors status view. Site administrators only.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,40 +30,40 @@ require_once(dirname(__DIR__, 3).'/config.php');
 require_once($CFG->libdir.'/adminlib.php');
 
 // Login, capability check and admin navigation (entry declared in settings.php).
-admin_externalpage_setup('tool_moodleload_status');
+admin_externalpage_setup('tool_mooload_status');
 
 // The view is strictly reserved to site administrators, whatever the capability assignments.
 if (!is_siteadmin()) {
     throw new required_capability_exception(context_system::instance(), 'moodle/site:config', 'nopermissions', '');
 }
 
-$PAGE->set_url(new moodle_url('/admin/tool/moodleload/view.php'));
-$PAGE->set_title(get_string('status', 'tool_moodleload'));
-$PAGE->set_heading(get_string('pluginname', 'tool_moodleload'));
+$PAGE->set_url(new moodle_url('/admin/tool/mooload/view.php'));
+$PAGE->set_title(get_string('status', 'tool_mooload'));
+$PAGE->set_heading(get_string('pluginname', 'tool_mooload'));
 
 $status = null;
 $error = null;
 $jobs = null;
 $jobserror = null;
-$notconfigured = !\tool_moodleload\client::is_configured();
+$notconfigured = !\tool_mooload\client::is_configured();
 
 if (!$notconfigured) {
     // The two calls are independent : a failure of one must not hide the other.
     try {
-        $status = \tool_moodleload\client::get_engine_status();
+        $status = \tool_mooload\client::get_engine_status();
     } catch (moodle_exception $ex) {
         $error = $ex->getMessage();
     }
     try {
-        $jobs = \tool_moodleload\client::get_my_jobs();
+        $jobs = \tool_mooload\client::get_my_jobs();
     } catch (moodle_exception $ex) {
         $jobserror = $ex->getMessage();
     }
 }
 
-$renderable = new \tool_moodleload\output\status_page($status, $error, $notconfigured, $jobs, $jobserror);
+$renderable = new \tool_mooload\output\status_page($status, $error, $notconfigured, $jobs, $jobserror);
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('status', 'tool_moodleload'));
-echo $OUTPUT->render_from_template('tool_moodleload/status', $renderable->export_for_template($OUTPUT));
+echo $OUTPUT->heading(get_string('status', 'tool_mooload'));
+echo $OUTPUT->render_from_template('tool_mooload/status', $renderable->export_for_template($OUTPUT));
 echo $OUTPUT->footer();

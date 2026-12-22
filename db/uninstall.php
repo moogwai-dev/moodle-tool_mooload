@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Uninstall steps of tool_moodleload : removal of what the install provisioned.
+ * Uninstall steps of tool_mooload : removal of what the install provisioned.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,7 +27,7 @@
  *
  * @return bool
  */
-function xmldb_tool_moodleload_uninstall() {
-    \tool_moodleload\local\provisioning::uninstall();
+function xmldb_tool_mooload_uninstall() {
+    \tool_mooload\local\provisioning::uninstall();
     return true;
 }

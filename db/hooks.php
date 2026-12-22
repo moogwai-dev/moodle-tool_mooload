@@ -17,7 +17,7 @@
 /**
  * Hook callbacks registration.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,6 +27,6 @@ defined('MOODLE_INTERNAL') || die();
 $callbacks = [
     [
         'hook' => \core\hook\after_config::class,
-        'callback' => [\tool_moodleload\hook_callbacks::class, 'after_config'],
+        'callback' => [\tool_mooload\hook_callbacks::class, 'after_config'],
     ],
 ];

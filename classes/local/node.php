@@ -17,12 +17,12 @@
 /**
  * Identity of the cluster node serving the request, and per request probe headers.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload\local;
+namespace tool_mooload\local;
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
@@ -34,16 +34,16 @@ use Throwable;
 /**
  * Node identity and page probe.
  *
- * Behind a load balancer every request may be served by another node. The node id lets MoodleLoad attribute each
+ * Behind a load balancer every request may be served by another node. The node id lets MooLoad attribute each
  * metrics sample and each request of a scenario to the node that served it. It is a salted hash of the host name :
  * stable for a node, it reveals neither the host name nor the address.
  *
- * Page probe : when the administrator shares the pageprobe category and the request carries the X-Moodleload-Probe
- * header (sent by the MoodleLoad injectors only), the response gets :
- * - X-Moodleload-Node : the node id (sent at once) ;
- * - X-Moodleload-Mem : the peak memory used by the request, in bytes ;
- * - X-Moodleload-Time : the time spent by PHP on the request, in milliseconds ;
- * - X-Moodleload-Db : the number of database queries of the request.
+ * Page probe : when the administrator shares the pageprobe category and the request carries the X-Mooload-Probe
+ * header (sent by the MooLoad injectors only), the response gets :
+ * - X-Mooload-Node : the node id (sent at once) ;
+ * - X-Mooload-Mem : the peak memory used by the request, in bytes ;
+ * - X-Mooload-Time : the time spent by PHP on the request, in milliseconds ;
+ * - X-Mooload-Db : the number of database queries of the request.
  * The last three are only known at the end of the request : the response is buffered so that headers can still be
  * added when the buffer is flushed. When a script flushes its output earlier (NO_OUTPUT_BUFFERING, progress pages),
  * they are missing.
@@ -52,7 +52,7 @@ use Throwable;
  */
 class node {
     /** Request header asking for the probe headers. */
-    const PROBE_REQUEST_HEADER = 'HTTP_X_MOODLELOAD_PROBE';
+    const PROBE_REQUEST_HEADER = 'HTTP_X_MOOLOAD_PROBE';
 
     /** Length of the node id (hex chars). */
     const NODEID_LENGTH = 12;
@@ -80,7 +80,7 @@ class node {
         if (CLI_SCRIPT || empty($_SERVER[self::PROBE_REQUEST_HEADER]) || headers_sent()) {
             return false;
         }
-        return \tool_moodleload\environment::is_shared('pageprobe');
+        return \tool_mooload\environment::is_shared('pageprobe');
     }
 
     /**
@@ -91,7 +91,7 @@ class node {
             if (!self::probe_requested()) {
                 return;
             }
-            header('X-Moodleload-Node: '.self::get_id());
+            header('X-Mooload-Node: '.self::get_id());
             if (defined('NO_OUTPUT_BUFFERING') && NO_OUTPUT_BUFFERING) {
                 // The script streams its output : buffering it would break it.
                 return;
@@ -114,12 +114,12 @@ class node {
         if (!($phase & PHP_OUTPUT_HANDLER_FINAL) || headers_sent()) {
             return $buffer;
         }
-        header('X-Moodleload-Mem: '.memory_get_peak_usage());
+        header('X-Mooload-Mem: '.memory_get_peak_usage());
         if (!empty($_SERVER['REQUEST_TIME_FLOAT'])) {
-            header('X-Moodleload-Time: '.round((microtime(true) - $_SERVER['REQUEST_TIME_FLOAT']) * 1000));
+            header('X-Mooload-Time: '.round((microtime(true) - $_SERVER['REQUEST_TIME_FLOAT']) * 1000));
         }
         if (isset($DB) && method_exists($DB, 'perf_get_queries')) {
-            header('X-Moodleload-Db: '.(int) $DB->perf_get_queries());
+            header('X-Mooload-Db: '.(int) $DB->perf_get_queries());
         }
         return $buffer;
     }
