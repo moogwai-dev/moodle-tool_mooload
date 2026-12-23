@@ -29,11 +29,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-// This file is included by the autoloader, from a function scope.
-global $CFG;
-require_once("{$CFG->libdir}/externallib.php");
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 if (!class_exists('core_external\\external_api')) {
+    // Moodle 4.1 only : from Moodle 4.2, lib/externallib.php is useless here, and refuses to be loaded by unit tests that
+    // are not run in an isolated process.
+    // This file is included by the autoloader, from a function scope.
+    global $CFG;
+    require_once("{$CFG->libdir}/externallib.php");
+
     $toolmooloadexternalclasses = [
         'external_api',
         'external_description',

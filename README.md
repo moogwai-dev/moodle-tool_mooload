@@ -289,3 +289,7 @@ tool_moodleload.
 X.X.0028 - 2026-12-14
 Install failed on Moodle 4.1 and 4.2 (Unknown column 'name' in external_tokens). The initial token of the engine
 account is named only when the table has the name column (Moodle 4.3 and later).
+
+X.X.0029 - 2026-12-22
+Fix: unit tests of the web service classes failed on Moodle 4.2 and later (coding error: test must be run in an isolated
+process). lib/externallib.php is now loaded on Moodle 4.1 only, where the core_external classes do not exist.
