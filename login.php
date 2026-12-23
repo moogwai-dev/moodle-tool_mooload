@@ -15,12 +15,12 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Opens the MoodleLoad test platform, logged in with the account of the owner of this site.
+ * Opens the MooLoad test platform, logged in with the account of the owner of this site.
  *
  * The one time login url is asked to the front end only now, when the link is followed, so that the
  * ticket never stays in a page. Site administrators only.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -35,21 +35,21 @@ require_login();
 
 $context = context_system::instance();
 $PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/admin/tool/moodleload/login.php'));
+$PAGE->set_url(new moodle_url('/admin/tool/mooload/login.php'));
 
 if (!is_siteadmin()) {
     throw new required_capability_exception($context, 'moodle/site:config', 'nopermissions', '');
 }
 require_sesskey();
 
-$viewurl = new moodle_url('/admin/tool/moodleload/view.php');
+$viewurl = new moodle_url('/admin/tool/mooload/view.php');
 
 try {
-    $login = \tool_moodleload\client::get_site_login_url();
+    $login = \tool_mooload\client::get_site_login_url();
 } catch (moodle_exception $ex) {
     redirect(
         $viewurl,
-        get_string('platformloginfailed', 'tool_moodleload', $ex->getMessage()),
+        get_string('platformloginfailed', 'tool_mooload', $ex->getMessage()),
         null,
         \core\output\notification::NOTIFY_ERROR
     );

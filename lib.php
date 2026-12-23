@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Library callbacks of tool_moodleload.
+ * Library callbacks of tool_mooload.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,14 +26,14 @@
  * Legacy after_config callback, for Moodle 4.3 only : from 4.4 the core\hook\after_config hook (db/hooks.php) replaces
  * it and this function is not called.
  */
-function tool_moodleload_after_config() {
-    \tool_moodleload\local\node::start_probe();
+function tool_mooload_after_config() {
+    \tool_mooload\local\node::start_probe();
 }
 
 /**
  * Callback of the core profiling, called when a run has been stored : tags the run with the tag of its request.
  * @param stdClass $run the profiling record, with its raw data
  */
-function tool_moodleload_store_profiling_data($run) {
-    \tool_moodleload\profiling::tag_run((string) ($run->runid ?? ''));
+function tool_mooload_store_profiling_data($run) {
+    \tool_mooload\profiling::tag_run((string) ($run->runid ?? ''));
 }

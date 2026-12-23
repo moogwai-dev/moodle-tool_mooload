@@ -15,11 +15,11 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Preview of the technical environment that can be shared with MoodleLoad.
+ * Preview of the technical environment that can be shared with MooLoad.
  *
  * Shows, for each category, whether it is shared and exactly what would be sent. Nothing is sent from this page.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -31,36 +31,36 @@
 require_once(__DIR__.'/../../../config.php');
 require_once($CFG->libdir.'/adminlib.php');
 
-admin_externalpage_setup('tool_moodleload_environment');
+admin_externalpage_setup('tool_mooload_environment');
 
-$collector = new \tool_moodleload\environment();
+$collector = new \tool_mooload\environment();
 $snapshot = $collector->collect(true);
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('envpreview', 'tool_moodleload'));
-echo $OUTPUT->notification(get_string('envpreview_desc', 'tool_moodleload'), 'info');
+echo $OUTPUT->heading(get_string('envpreview', 'tool_mooload'));
+echo $OUTPUT->notification(get_string('envpreview_desc', 'tool_mooload'), 'info');
 
-$settingsurl = new moodle_url('/admin/settings.php', ['section' => 'tool_moodleload']);
-echo html_writer::tag('p', html_writer::link($settingsurl, get_string('envpreview_settings', 'tool_moodleload')));
+$settingsurl = new moodle_url('/admin/settings.php', ['section' => 'tool_mooload']);
+echo html_writer::tag('p', html_writer::link($settingsurl, get_string('envpreview_settings', 'tool_mooload')));
 
-foreach (\tool_moodleload\environment::CATEGORIES as $category) {
-    $shared = \tool_moodleload\environment::is_shared($category);
+foreach (\tool_mooload\environment::CATEGORIES as $category) {
+    $shared = \tool_mooload\environment::is_shared($category);
     $badge = $shared
-        ? html_writer::span(get_string('envshared', 'tool_moodleload'), 'badge bg-success text-white')
-        : html_writer::span(get_string('envnotshared', 'tool_moodleload'), 'badge bg-secondary text-white');
-    echo $OUTPUT->heading(get_string('envshare_'.$category, 'tool_moodleload').' '.$badge, 3);
-    echo html_writer::tag('p', get_string('envshare_'.$category.'_desc', 'tool_moodleload'), ['class' => 'text-muted']);
+        ? html_writer::span(get_string('envshared', 'tool_mooload'), 'badge bg-success text-white')
+        : html_writer::span(get_string('envnotshared', 'tool_mooload'), 'badge bg-secondary text-white');
+    echo $OUTPUT->heading(get_string('envshare_'.$category, 'tool_mooload').' '.$badge, 3);
+    echo html_writer::tag('p', get_string('envshare_'.$category.'_desc', 'tool_mooload'), ['class' => 'text-muted']);
 
     if ($category === 'runtime') {
         // Live counters, computed for the preview whatever the setting.
-        $data = \tool_moodleload\environment::runtime_counters(true);
+        $data = \tool_mooload\environment::runtime_counters(true);
     } else if ($category === 'pageprobe') {
         // Headers added to the requests of the injectors (values of this page as an example).
         $data = [
-            'X-Moodleload-Node' => \tool_moodleload\local\node::get_id(),
-            'X-Moodleload-Mem' => memory_get_peak_usage(),
-            'X-Moodleload-Time' => round((microtime(true) - $_SERVER['REQUEST_TIME_FLOAT']) * 1000),
-            'X-Moodleload-Db' => $DB->perf_get_queries(),
+            'X-Mooload-Node' => \tool_mooload\local\node::get_id(),
+            'X-Mooload-Mem' => memory_get_peak_usage(),
+            'X-Mooload-Time' => round((microtime(true) - $_SERVER['REQUEST_TIME_FLOAT']) * 1000),
+            'X-Mooload-Db' => $DB->perf_get_queries(),
         ];
     } else {
         $data = $snapshot['categories'][$category] ?? [];

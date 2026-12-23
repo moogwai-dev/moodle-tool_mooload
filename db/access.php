@@ -15,13 +15,13 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Capability definitions for tool_moodleload.
+ * Capability definitions for tool_mooload.
  *
  * A dedicated capability keeps metric access separate from any existing
  * administrative role, so a site admin can grant the web-service user only
  * the minimum privilege needed.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,13 +30,13 @@ defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
 
-    // Capability tool/moodleload:readmetrics.
+    // Capability tool/mooload:readmetrics.
     /*
      * Grants the holder the right to call the get_metrics web-service function.
      * Assign this to the dedicated web-service user account (or a custom role)
      * in the system context.
      */
-    'tool/moodleload:readmetrics' => [
+    'tool/mooload:readmetrics' => [
         'captype'      => 'read',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => [
@@ -45,12 +45,12 @@ $capabilities = [
         ],
     ],
 
-    // Capability tool/moodleload:setuptests.
+    // Capability tool/mooload:setuptests.
     /*
      * Grants the holder the right to prepare the load test material : commit uploaded files, restore the test
      * courses and create the test users. Given to the engine account by the provisioning.
      */
-    'tool/moodleload:setuptests' => [
+    'tool/mooload:setuptests' => [
         'captype'      => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => [

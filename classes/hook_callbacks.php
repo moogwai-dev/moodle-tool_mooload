@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Hook callbacks of tool_moodleload.
+ * Hook callbacks of tool_mooload.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_moodleload;
+namespace tool_mooload;
 
 // phpcs:disable moodle.Commenting.ValidTags.Invalid
 
@@ -38,6 +38,6 @@ class hook_callbacks {
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public static function after_config(\core\hook\after_config $hook): void {
-        \tool_moodleload\local\node::start_probe();
+        \tool_mooload\local\node::start_probe();
     }
 }

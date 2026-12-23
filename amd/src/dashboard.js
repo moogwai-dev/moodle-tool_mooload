@@ -18,11 +18,11 @@
 /**
  * Live refresh of the host metrics dashboard.
  *
- * Polls the tool_moodleload_get_metrics web service through the Moodle session and re-renders the
- * tool_moodleload/dashboard_metrics template. The context built here mirrors the one built by
- * \tool_moodleload\output\dashboard_page : keep both in sync.
+ * Polls the tool_mooload_get_metrics web service through the Moodle session and re-renders the
+ * tool_mooload/dashboard_metrics template. The context built here mirrors the one built by
+ * \tool_mooload\output\dashboard_page : keep both in sync.
  *
- * @module     tool_moodleload/dashboard
+ * @module     tool_mooload/dashboard
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,10 +32,10 @@ import Templates from 'core/templates';
 import Log from 'core/log';
 
 const SELECTORS = {
-    METRICS: '[data-region="tool_moodleload-metrics"]',
+    METRICS: '[data-region="tool_mooload-metrics"]',
 };
 
-const TEMPLATE = 'tool_moodleload/dashboard_metrics';
+const TEMPLATE = 'tool_mooload/dashboard_metrics';
 const UNAVAILABLE = '—';
 
 /**
@@ -93,7 +93,7 @@ const percentClass = (percent, danger, warning) => {
 const formatRate = (bps) => (bps >= 0 ? `${formatBytes(Math.trunc(bps))}/s` : UNAVAILABLE);
 
 /**
- * Builds the context of the dashboard_metrics template from a tool_moodleload_get_metrics response.
+ * Builds the context of the dashboard_metrics template from a tool_mooload_get_metrics response.
  * The web service answers -1 for every value it could not read.
  *
  * @param {Object} data the web service response.
@@ -162,7 +162,7 @@ export const buildContext = (data) => {
  */
 const refresh = async(region) => {
     const [data] = await fetchMany([{
-        methodname: 'tool_moodleload_get_metrics',
+        methodname: 'tool_mooload_get_metrics',
         args: {include_loopback: false},
     }]);
     const {html, js} = await Templates.renderForPromise(TEMPLATE, buildContext(data));
@@ -188,7 +188,7 @@ export const init = (interval) => {
                 await refresh(region);
             } catch (error) {
                 // A failed refresh keeps the previous values on screen and is retried at the next tick.
-                Log.warn(`tool_moodleload: metrics refresh failed (${error.message || error.error || error})`);
+                Log.warn(`tool_mooload: metrics refresh failed (${error.message || error.error || error})`);
             }
             schedule();
         }, interval * 1000);

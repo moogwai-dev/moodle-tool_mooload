@@ -18,7 +18,7 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-namespace tool_moodleload\external;
+namespace tool_mooload\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -40,7 +40,7 @@ require_once($CFG->dirroot.'/course/lib.php');
  * The material is uploaded through webservice/upload.php into a draft area, committed here into a file area of
  * the system context, then used by the two other functions. Only one file is kept per purpose.
  *
- * @package    tool_moodleload
+ * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -49,10 +49,10 @@ class setup_api extends external_api {
     const PURPOSES = ['testcourse', 'testusers'];
 
     /** @var string Component of the file areas holding the committed files. */
-    const FILECOMPONENT = 'app_moodleload';
+    const FILECOMPONENT = 'tool_mooload';
 
     /** @var string Capability required to call the functions. */
-    const CAPABILITY = 'tool/moodleload:setuptests';
+    const CAPABILITY = 'tool/mooload:setuptests';
 
     /** @var string[] Columns the users CSV file must contain. */
     const REQUIRED_COLUMNS = ['username', 'firstname', 'lastname', 'email'];
@@ -60,7 +60,7 @@ class setup_api extends external_api {
     /** @var int Number of enrolment slots (enrol1..enrol4) of the users CSV file. */
     const ENROL_SLOTS = 4;
 
-    /** @var string Default prefix of the idnumbers published to MoodleLoad by get_course_ids(). */
+    /** @var string Default prefix of the idnumbers published to MooLoad by get_course_ids(). */
     const IDNUMBER_PREFIX = 'mdt_';
 
     // Commit.
@@ -95,14 +95,14 @@ class setup_api extends external_api {
         require_capability(self::CAPABILITY, $context);
 
         if (!in_array($params['purpose'], self::PURPOSES, true)) {
-            throw new \moodle_exception('setupbadpurpose', 'tool_moodleload');
+            throw new \moodle_exception('setupbadpurpose', 'tool_mooload');
         }
 
         $fs = get_file_storage();
         $usercontext = \context_user::instance($USER->id);
         $draftfiles = $fs->get_area_files($usercontext->id, 'user', 'draft', $params['draftitemid'], 'id', false);
         if (count($draftfiles) !== 1) {
-            throw new \moodle_exception('setupsinglefile', 'tool_moodleload');
+            throw new \moodle_exception('setupsinglefile', 'tool_mooload');
         }
         $draft = reset($draftfiles);
 
@@ -182,7 +182,7 @@ class setup_api extends external_api {
         require_capability('moodle/course:create', $category->get_context());
         require_capability('moodle/restore:restorecourse', $category->get_context());
 
-        $tempdir = 'app_moodleload_restore_'.$file->get_id().'_'.time();
+        $tempdir = 'tool_mooload_restore_'.$file->get_id().'_'.time();
         $backuppath = make_backup_temp_directory($tempdir);
         try {
             $file->extract_to_pathname(get_file_packer('application/vnd.moodle.backup'), $backuppath);
@@ -208,7 +208,7 @@ class setup_api extends external_api {
             if (array_key_exists('errors', $precheck)) {
                 $controller->destroy();
                 delete_course($courseid, false);
-                throw new \moodle_exception('setupbadbackup', 'tool_moodleload');
+                throw new \moodle_exception('setupbadbackup', 'tool_mooload');
             }
             $controller->execute_plan();
             $controller->destroy();
@@ -374,7 +374,7 @@ class setup_api extends external_api {
      */
     public static function get_course_ids_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'courseid' => new external_value(PARAM_INT, 'Id of the course, as returned by app_moodleload_restore_course.'),
+            'courseid' => new external_value(PARAM_INT, 'Id of the course, as returned by tool_mooload_restore_course.'),
             'prefix' => new external_value(
                 PARAM_RAW_TRIMMED,
                 'Only the objects whose idnumber starts with this prefix are returned. Empty : all the non empty idnumbers.',
@@ -386,7 +386,7 @@ class setup_api extends external_api {
 
     /**
      * Gets the ids of the objects of a restored course that carry an idnumber (course, activities, groups, groupings).
-     * The idnumbers survive the backup and restore, so the author of a scenario marks the objects MoodleLoad needs
+     * The idnumbers survive the backup and restore, so the author of a scenario marks the objects MooLoad needs
      * (for instance mtd_forum1) and gets back their ids and context ids, to feed the site variables of the scenario.
      * Ids are new at each restore : they must be read again after each restoration.
      * Course sections have no idnumber in Moodle and cannot be published this way.
@@ -638,7 +638,7 @@ class setup_api extends external_api {
             $result = ['courseid' => (int)$courseid, 'error' => '', 'items' => []];
             $course = $DB->get_record('course', ['id' => (int)$courseid]);
             if (!$course || (int)$course->id === SITEID) {
-                $result['error'] = get_string('setupcoursenotfound', 'tool_moodleload', (string)$courseid);
+                $result['error'] = get_string('setupcoursenotfound', 'tool_mooload', (string)$courseid);
                 $results[] = $result;
                 continue;
             }
@@ -736,7 +736,7 @@ class setup_api extends external_api {
             && $file->get_component() === self::FILECOMPONENT
             && $file->get_filearea() === $purpose;
         if (!$expected) {
-            throw new \moodle_exception('setupnofile', 'tool_moodleload');
+            throw new \moodle_exception('setupnofile', 'tool_mooload');
         }
         return $file;
     }
@@ -774,14 +774,14 @@ class setup_api extends external_api {
         $xmlfile = $path.'/moodle_backup.xml';
         $xml = is_readable($xmlfile) ? simplexml_load_file($xmlfile, null, LIBXML_NONET) : false;
         if ($xml === false || !isset($xml->information)) {
-            throw new \moodle_exception('setupbadbackup', 'tool_moodleload');
+            throw new \moodle_exception('setupbadbackup', 'tool_mooload');
         }
 
         $info = new \stdClass();
         $info->shortname = trim((string)$xml->information->original_course_shortname);
         $info->fullname = trim((string)$xml->information->original_course_fullname);
         if ($info->shortname === '') {
-            throw new \moodle_exception('setupbadbackup', 'tool_moodleload');
+            throw new \moodle_exception('setupbadbackup', 'tool_mooload');
         }
         if ($info->fullname === '') {
             $info->fullname = $info->shortname;
@@ -815,7 +815,7 @@ class setup_api extends external_api {
         $header = array_map(fn($name) => strtolower(trim($name)), str_getcsv($headerline, $delimiter));
         $missing = array_diff(self::REQUIRED_COLUMNS, $header);
         if (!empty($missing)) {
-            throw new \moodle_exception('setupcsvcolumns', 'tool_moodleload', '', implode(', ', $missing));
+            throw new \moodle_exception('setupcsvcolumns', 'tool_mooload', '', implode(', ', $missing));
         }
 
         $rows = [];
@@ -851,10 +851,10 @@ class setup_api extends external_api {
 
         $username = \core_text::strtolower($row['username']);
         if ($username === '') {
-            throw new \moodle_exception('setuprowerror', 'tool_moodleload', '', 'username');
+            throw new \moodle_exception('setuprowerror', 'tool_mooload', '', 'username');
         }
         if (!validate_email($row['email'])) {
-            throw new \moodle_exception('setuprowerror', 'tool_moodleload', '', $row['email']);
+            throw new \moodle_exception('setuprowerror', 'tool_mooload', '', $row['email']);
         }
 
         $conditions = ['username' => $username, 'mnethostid' => $CFG->mnet_localhost_id, 'deleted' => 0];
@@ -882,7 +882,7 @@ class setup_api extends external_api {
         }
 
         if (empty($user->firstname) || empty($user->lastname)) {
-            throw new \moodle_exception('setuprowerror', 'tool_moodleload', '', $username);
+            throw new \moodle_exception('setuprowerror', 'tool_mooload', '', $username);
         }
         $user->password = ($password !== '') ? $password : generate_password(20);
         $userid = user_create_user($user, true, false);
@@ -902,23 +902,23 @@ class setup_api extends external_api {
         $enrolname = strtolower(trim($row['enrol'.$slot]));
         $plugin = enrol_get_plugin($enrolname);
         if (!$plugin || !enrol_is_enabled($enrolname)) {
-            throw new \moodle_exception('setupenrolmethod', 'tool_moodleload', '', $enrolname);
+            throw new \moodle_exception('setupenrolmethod', 'tool_mooload', '', $enrolname);
         }
 
         // The course column is named enrolcourse<n>, or course<n> as well.
         $shortname = trim($row['enrolcourse'.$slot] ?? ($row['course'.$slot] ?? ''));
         $course = ($shortname !== '') ? $DB->get_record('course', ['shortname' => $shortname]) : false;
         if (!$course || (int)$course->id === SITEID) {
-            throw new \moodle_exception('setupcoursenotfound', 'tool_moodleload', '', $shortname);
+            throw new \moodle_exception('setupcoursenotfound', 'tool_mooload', '', $shortname);
         }
 
         $rolename = trim($row['role'.$slot] ?? '');
         if ($rolename === '') {
-            throw new \moodle_exception('setupenrolnorole', 'tool_moodleload');
+            throw new \moodle_exception('setupenrolnorole', 'tool_mooload');
         }
         $role = $DB->get_record('role', ['shortname' => $rolename]);
         if (!$role) {
-            throw new \moodle_exception('setuprolenotfound', 'tool_moodleload', '', $rolename);
+            throw new \moodle_exception('setuprolenotfound', 'tool_mooload', '', $rolename);
         }
 
         $instance = self::get_enrol_instance($plugin, $course, $enrolname);
@@ -945,12 +945,12 @@ class setup_api extends external_api {
         $instances = $DB->get_records('enrol', $conditions, 'sortorder, id', '*', 0, 1);
         if (!$instances) {
             if (!$plugin->can_add_instance($course->id)) {
-                throw new \moodle_exception('setupenrolinstance', 'tool_moodleload', '', $enrolname);
+                throw new \moodle_exception('setupenrolinstance', 'tool_mooload', '', $enrolname);
             }
             $plugin->add_default_instance($course);
             $instances = $DB->get_records('enrol', $conditions, 'sortorder, id', '*', 0, 1);
             if (!$instances) {
-                throw new \moodle_exception('setupenrolinstance', 'tool_moodleload', '', $enrolname);
+                throw new \moodle_exception('setupenrolinstance', 'tool_mooload', '', $enrolname);
             }
         }
         return reset($instances);
@@ -988,14 +988,14 @@ class setup_api extends external_api {
     protected static function get_test_category_id(): int {
         global $CFG, $DB;
 
-        $categoryid = (int)get_config('tool_moodleload', 'provisionedcategoryid');
+        $categoryid = (int)get_config('tool_mooload', 'provisionedcategoryid');
         if ($categoryid && $DB->record_exists('course_categories', ['id' => $categoryid])) {
             return $categoryid;
         }
-        $name = get_string('moodleloadcategoryname', 'tool_moodleload', null, $CFG->lang);
+        $name = get_string('mooloadcategoryname', 'tool_mooload', null, $CFG->lang);
         $category = $DB->get_record('course_categories', ['name' => $name, 'parent' => 0]);
         if (!$category) {
-            throw new \moodle_exception('setupnocategory', 'tool_moodleload');
+            throw new \moodle_exception('setupnocategory', 'tool_mooload');
         }
         return (int)$category->id;
     }

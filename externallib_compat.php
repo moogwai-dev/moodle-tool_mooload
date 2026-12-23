@@ -22,19 +22,25 @@
  * core_external names on every supported version. Nothing is done on Moodle 4.2 and later.
  * core_external\util is not aliased : its 4.1 counterpart (external_util) has another API, callers test its existence.
  *
- * @package   tool_moodleload
+ * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-// This file is included by the autoloader, from a function scope.
-global $CFG;
-require_once("{$CFG->libdir}/externallib.php");
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 if (!class_exists('core_external\\external_api')) {
-    $toolmoodleloadexternalclasses = [
+    // Moodle 4.1 only : from Moodle 4.2, lib/externallib.php is useless here, and refuses to be loaded by unit tests that
+    // are not run in an isolated process.
+    // This file is included by the autoloader, from a function scope.
+    global $CFG;
+    require_once("{$CFG->libdir}/externallib.php");
+
+    $toolmooloadexternalclasses = [
         'external_api',
         'external_description',
         'external_value',
@@ -46,10 +52,10 @@ if (!class_exists('core_external\\external_api')) {
         'external_files',
         'external_settings',
     ];
-    foreach ($toolmoodleloadexternalclasses as $toolmoodleloadexternalclass) {
-        if (class_exists($toolmoodleloadexternalclass) && !class_exists('core_external\\'.$toolmoodleloadexternalclass, false)) {
-            class_alias($toolmoodleloadexternalclass, 'core_external\\'.$toolmoodleloadexternalclass);
+    foreach ($toolmooloadexternalclasses as $toolmooloadexternalclass) {
+        if (class_exists($toolmooloadexternalclass) && !class_exists('core_external\\'.$toolmooloadexternalclass, false)) {
+            class_alias($toolmooloadexternalclass, 'core_external\\'.$toolmooloadexternalclass);
         }
     }
-    unset($toolmoodleloadexternalclasses, $toolmoodleloadexternalclass);
+    unset($toolmooloadexternalclasses, $toolmooloadexternalclass);
 }
