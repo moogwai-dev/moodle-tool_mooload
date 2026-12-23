@@ -26,6 +26,10 @@ namespace tool_mooload\external;
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 // Moodle 4.1 : aliases of the core_external classes (loads lib/externallib.php).
 require_once(__DIR__.'/../../externallib_compat.php');
 

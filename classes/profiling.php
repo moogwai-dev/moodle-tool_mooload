@@ -255,7 +255,7 @@ class profiling {
         if ($uncompressed !== false) {
             $decoded = $uncompressed;
         }
-        $info = @unserialize($decoded, ['allowed_classes' => false]);
+        $info = @unserialize_object($decoded, ['allowed_classes' => false]);
         if (!is_array($info)) {
             return '';
         }
