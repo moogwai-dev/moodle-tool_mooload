@@ -32,13 +32,13 @@ namespace tool_mooload;
  */
 class client {
     /** @var string The web service function giving the engine status. */
-    const WSFUNCTION_ENGINE_STATUS = 'tool_mooload_get_engine_status';
+    const WSFUNCTION_ENGINE_STATUS = 'app_mooload_get_engine_status';
 
     /** @var string The web service function giving the jobs of the token owner. */
-    const WSFUNCTION_MY_JOBS = 'tool_mooload_get_my_jobs';
+    const WSFUNCTION_MY_JOBS = 'app_mooload_get_my_jobs';
 
     /** @var string The web service function giving a one time login url on the account of the site owner. */
-    const WSFUNCTION_SITE_LOGIN_URL = 'tool_mooload_get_site_login_url';
+    const WSFUNCTION_SITE_LOGIN_URL = 'app_mooload_get_site_login_url';
 
     /** @var string Path of the REST entry point, relative to the front URL. */
     const REST_PATH = '/webservice/rest/server.php';
@@ -53,9 +53,9 @@ class client {
     }
 
     /**
-     * Calls the tool_mooload_get_engine_status web service and returns the decoded response.
+     * Calls the app_mooload_get_engine_status web service and returns the decoded response.
      *
-     * @return \stdClass the decoded response, structured as tool_mooload_get_engine_status.response.schema.json
+     * @return \stdClass the decoded response, structured as app_mooload_get_engine_status.response.schema.json
      * @throws \moodle_exception on configuration, transport or protocol error.
      */
     public static function get_engine_status(): \stdClass {
@@ -65,9 +65,9 @@ class client {
     }
 
     /**
-     * Calls the tool_mooload_get_my_jobs web service and returns the decoded response.
+     * Calls the app_mooload_get_my_jobs web service and returns the decoded response.
      *
-     * @return \stdClass the decoded response, structured as tool_mooload_get_my_jobs.response.schema.json
+     * @return \stdClass the decoded response, structured as app_mooload_get_my_jobs.response.schema.json
      * @throws \moodle_exception on configuration, transport or protocol error.
      */
     public static function get_my_jobs(): \stdClass {
@@ -79,7 +79,7 @@ class client {
     }
 
     /**
-     * Calls the tool_mooload_get_site_login_url web service : a one time, short lived ticket that logs in
+     * Calls the app_mooload_get_site_login_url web service : a one time, short lived ticket that logs in
      * the MooLoad front end with the account of the owner of the site registered with this wwwroot.
      * The returned loginurl is built on the front end url setting of this plugin.
      *

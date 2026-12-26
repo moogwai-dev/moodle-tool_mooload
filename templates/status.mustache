@@ -42,7 +42,7 @@
             "total": 4, "enabled": 3, "active": 2, "maxcapacity": 200, "freecapacity": 140,
             "usedcapacity": 60, "ratio": 70, "barclass": "bg-success", "noneactive": false
         },
-        "hasinjectors": true,
+        "showinjectorlist": true, "hasinjectors": true,
         "injectors": [
             {
                 "id": 1, "hostname": "inj1.example.com", "port": "9090",
@@ -128,10 +128,14 @@
                         <dl class="row mb-0">
                             <dt class="col-sm-6">{{#str}} engineversion, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{version}}</dd>
+                            {{#listento}}
                             <dt class="col-sm-6">{{#str}} enginelistento, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{listento}}</dd>
+                            {{/listento}}
+                            {{#port}}
                             <dt class="col-sm-6">{{#str}} engineport, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{port}}</dd>
+                            {{/port}}
                             <dt class="col-sm-6">{{#str}} enginerunningsince, tool_mooload {{/str}}</dt>
                             <dd class="col-sm-6">{{runningsince}}</dd>
                         </dl>
@@ -195,6 +199,7 @@
     </div>
 
     {{! Injectors list }}
+    {{#showinjectorlist}}
     <div class="card mb-4">
         <div class="card-body">
             {{#hasinjectors}}
@@ -244,6 +249,7 @@
             {{/hasinjectors}}
         </div>
     </div>
+    {{/showinjectorlist}}
 
     {{! Optional environment metrics }}
     {{#hasenvironment}}

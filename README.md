@@ -115,7 +115,7 @@ Copyright © 2026 Valery Fremaux <valery.fremaux@gmail.com>
 
 `view.php` (Site administration > Development > MooLoad load tester: engine and injectors status) shows the state of a
 MooLoad engine and its injectors, read from the MooLoad front end through the web service
-`tool_mooload_get_engine_status` (REST, POST, token in the body). The view is reserved to site administrators.
+`app_mooload_get_engine_status` (REST, POST, token in the body). The view is reserved to site administrators.
 
 Set the front URL and the token in the plugin settings (`tool_mooload/frontendurl`, `tool_mooload/token`,
 `tool_mooload/timeout`). If the front is on an internal network, allow it in Moodle's
@@ -293,3 +293,9 @@ account is named only when the table has the name column (Moodle 4.3 and later).
 X.X.0029 - 2026-12-22
 Fix: unit tests of the web service classes failed on Moodle 4.2 and later (coding error: test must be run in an isolated
 process). lib/externallib.php is now loaded on Moodle 4.1 only, where the core_external classes do not exist.
+
+X.X.0030 - 2026-12-26
+Fix: the status page and the link to the MooLoad front failed ("Can't find data record in database table
+external_functions"): the client called tool_mooload_get_engine_status, get_my_jobs and get_site_login_url, while
+the MooLoad application declares these functions with the app_mooload_ prefix.
+The engine address and port rows and the injector list are hidden when the front does not give them (client view).

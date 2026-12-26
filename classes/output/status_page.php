@@ -35,7 +35,7 @@ use moodle_url;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class status_page implements renderable, templatable {
-    /** @var \stdClass|null The decoded tool_mooload_get_engine_status response. */
+    /** @var \stdClass|null The decoded app_mooload_get_engine_status response. */
     protected $status;
 
     /** @var string|null Error message to display instead of the status. */
@@ -44,7 +44,7 @@ class status_page implements renderable, templatable {
     /** @var bool True when the front URL or token is missing. */
     protected $notconfigured;
 
-    /** @var \stdClass|null The decoded tool_mooload_get_my_jobs response. */
+    /** @var \stdClass|null The decoded app_mooload_get_my_jobs response. */
     protected $jobs;
 
     /** @var string|null Error message of the jobs call. */
@@ -385,6 +385,8 @@ class status_page implements renderable, templatable {
         }
         $data['injectors'] = $injectors;
         $data['hasinjectors'] = !empty($injectors);
+        // The front gives no list to a client platform : the list card is then hidden.
+        $data['showinjectorlist'] = !empty($injectors) || empty($sum->total);
 
         // Optional environment metrics.
         $environment = [];
