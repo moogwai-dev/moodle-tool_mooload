@@ -299,3 +299,7 @@ Fix: the status page and the link to the MooLoad front failed ("Can't find data 
 external_functions"): the client called tool_mooload_get_engine_status, get_my_jobs and get_site_login_url, while
 the MooLoad application declares these functions with the app_mooload_ prefix.
 The engine address and port rows and the injector list are hidden when the front does not give them (client view).
+
+X.X.0031 - 2026-12-26
+Change: the status page no longer shows the disabled injectors, nor the count of declared injectors: a disabled
+injector is not exposed to client platforms. Unreachable injectors stay listed when the front gives the list.
