@@ -298,3 +298,4 @@ X.X.0030 - 2026-12-26
 Fix: the status page and the link to the MooLoad front failed ("Can't find data record in database table
 external_functions"): the client called tool_mooload_get_engine_status, get_my_jobs and get_site_login_url, while
 the MooLoad application declares these functions with the app_mooload_ prefix.
+The engine address and port rows and the injector list are hidden when the front does not give them (client view).

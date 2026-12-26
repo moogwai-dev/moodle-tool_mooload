@@ -385,6 +385,8 @@ class status_page implements renderable, templatable {
         }
         $data['injectors'] = $injectors;
         $data['hasinjectors'] = !empty($injectors);
+        // The front gives no list to a client platform : the list card is then hidden.
+        $data['showinjectorlist'] = !empty($injectors) || empty($sum->total);
 
         // Optional environment metrics.
         $environment = [];
