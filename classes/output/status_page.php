@@ -353,15 +353,17 @@ class status_page implements renderable, templatable {
         // Injectors.
         $injectors = [];
         foreach ($s->injectors as $i) {
+            // A disabled injector is not exposed to the client platforms.
             if (empty($i->enabled)) {
-                $state = self::badge('secondary', 'injectordisabled');
-            } else if (empty($i->reachable)) {
+                continue;
+            }
+            if (empty($i->reachable)) {
                 $state = self::badge('danger', 'injectorunreachable');
             } else {
                 $state = self::badge('success', 'injectoractive');
             }
             $iratio = max(0, min(100, (int)($i->availabilityratio ?? 0)));
-            $usable = !empty($i->enabled) && !empty($i->reachable);
+            $usable = !empty($i->reachable);
             $owner = (int)($i->owner ?? 0);
             $injectors[] = [
                 'id' => (int)$i->id,

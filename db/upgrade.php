@@ -29,34 +29,10 @@
  * @return bool
  */
 function xmldb_tool_mooload_upgrade($oldversion) {
-    if ($oldversion < 2026102200) {
-        // Sites installed before the provisioning existed get the engine account the same way as a new install.
-        \tool_mooload\local\provisioning::install();
-        upgrade_plugin_savepoint(true, 2026102200, 'tool', 'mooload');
-    }
-
-    if ($oldversion < 2026102202) {
-        // The load test category and the functions preparing the load test material come with this version.
-        \tool_mooload\local\provisioning::install();
-        upgrade_plugin_savepoint(true, 2026102202, 'tool', 'mooload');
-    }
-
-    if ($oldversion < 2026110502) {
-        // The course reset web service comes with this version : the services descriptions are updated.
-        \tool_mooload\local\provisioning::install();
-        upgrade_plugin_savepoint(true, 2026110502, 'tool', 'mooload');
-    }
-
-    if ($oldversion < 2026111300) {
-        // The environment web service (tool_mooload_get_environment) comes with this version.
-        \tool_mooload\local\provisioning::install();
-        upgrade_plugin_savepoint(true, 2026111300, 'tool', 'mooload');
-    }
-
-    if ($oldversion < 2026120300) {
-        // The profiling web services (tool_mooload_get_profiling_status, _get_profiling_runs) come with this version.
-        \tool_mooload\local\provisioning::install();
-        upgrade_plugin_savepoint(true, 2026120300, 'tool', 'mooload');
+    if ($oldversion < 2026122700) {
+        // The users files, which may hold passwords, are no longer kept after the import.
+        get_file_storage()->delete_area_files(context_system::instance()->id, 'tool_mooload', 'testusers');
+        upgrade_plugin_savepoint(true, 2026122700, 'tool', 'mooload');
     }
 
     return true;

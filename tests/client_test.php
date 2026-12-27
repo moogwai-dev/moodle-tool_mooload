@@ -52,6 +52,20 @@ final class client_test extends \advanced_testcase {
     }
 
     /**
+     * The answer of the login ticket function is never written, whatever its form ; the other answers are cut.
+     */
+    public function test_printable_body(): void {
+        $raw = '{"ticket":"SECRET123","loginurl":"https:\/\/front\/login\/index.php?ticket=SECRET123"}';
+        $body = self::call('printable_body', [client::WSFUNCTION_SITE_LOGIN_URL, $raw, 4000]);
+        $this->assertStringNotContainsString('SECRET123', $body);
+        $debug = self::call('describe_raw_response', [client::WSFUNCTION_SITE_LOGIN_URL, [], $raw]);
+        $this->assertStringNotContainsString('SECRET123', $debug);
+
+        $this->assertSame('abc', self::call('printable_body', [client::WSFUNCTION_MY_JOBS, 'abcdef', 3]));
+        $this->assertSame('(empty)', self::call('printable_body', [client::WSFUNCTION_MY_JOBS, '', 3]));
+    }
+
+    /**
      * Clean JSON answers are decoded, with or without a BOM.
      */
     public function test_decode_response_clean(): void {

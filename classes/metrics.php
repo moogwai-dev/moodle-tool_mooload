@@ -42,6 +42,8 @@ namespace tool_mooload;
 
 /**
  * Collects host system metrics using /proc and PHP built-ins.
+ *
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class metrics {
     // MUC cache keys.

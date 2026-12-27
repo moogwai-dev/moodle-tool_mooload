@@ -15,16 +15,11 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Privacy null provider for tool_mooload.
+ * Privacy provider for tool_mooload.
  *
- * This plugin collects **host-level system metrics only** (CPU, memory,
- * network I/O, process count).  It does not store, transmit, or process
- * any personally-identifiable information about Moodle users.
- *
- * Implementing \core_privacy\local\metadata\null_provider satisfies the
- * Moodle privacy API requirement and signals to the Privacy and Policies
- * tool that the plugin holds no user data.  This declaration is also a
- * prerequisite for Moodle Marketplace approval.
+ * The plugin marks the test accounts it creates with a user preference. The users file it receives is deleted at the
+ * end of its import, or after one day when the import is never completed. The answers of its web services may name the
+ * test accounts, and the scripts of the profiled requests when the administrator shares them.
  *
  * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
@@ -33,20 +28,44 @@
 
 namespace tool_mooload\privacy;
 
-use core_privacy\local\metadata\null_provider;
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\writer;
+use tool_mooload\local\material;
 
 /**
- * Privacy provider declaring that tool_mooload holds no user data.
+ * Privacy provider : metadata and user preference.
  */
-class provider implements null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
-     * Return the language-string key that describes why no user data is stored.
-     *
-     * The string 'privacy:metadata' must exist in lang/en/tool_mooload.php.
-     *
-     * @return string  Component-relative string identifier.
+     * Describes the personal data handled by the plugin.
+     * @param collection $collection
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_user_preference(material::USERPREFERENCE, 'privacy:metadata:preference:testuser');
+        $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
+        $collection->add_external_location_link('mooload', [
+            'testaccount' => 'privacy:metadata:mooload:testaccount',
+            'profilingurl' => 'privacy:metadata:mooload:profilingurl',
+        ], 'privacy:metadata:mooload');
+        return $collection;
+    }
+
+    /**
+     * Exports the user preference.
+     * @param int $userid
+     */
+    public static function export_user_preferences(int $userid) {
+        $value = get_user_preferences(material::USERPREFERENCE, null, $userid);
+        if ($value !== null) {
+            writer::export_user_preference(
+                'tool_mooload',
+                material::USERPREFERENCE,
+                $value,
+                get_string('privacy:metadata:preference:testuser', 'tool_mooload')
+            );
+        }
     }
 }

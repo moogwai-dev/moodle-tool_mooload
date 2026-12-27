@@ -22,11 +22,13 @@
  *
  * Converted :
  * - the plugin settings (provisioning records excepted, tool_mooload keeps its own engine account and role) ;
- * - the committed load test material (files of the app_moodleload component, testcourse and testusers areas) ;
+ * - the committed load test files (app_moodleload component) are deleted : they may hold passwords, and MooLoad sends them
+ *   again at each preparation ;
  * - the load test category and the courses it holds : tool_mooload adopts it, the former plugin no longer owns it ;
  * - the role overrides of the capabilities tool/moodleload:readmetrics and tool/moodleload:setuptests ;
  * - the authorised users and the tokens of the moodleload_monitor service, moved to mooload_monitor (the tokens of the
- *   former engine account are given to the new one, so the MooLoad engine keeps its token) ;
+ *   former engine account are given to the new one, so the MooLoad engine keeps its token). The engine account must have
+ *   been created before, from the engine account page of tool_mooload ;
  * - optionally (--logs), the standard log records of the former component.
  *
  * Dry run by default : nothing is written without --run.
@@ -60,7 +62,9 @@ if ($options['help']) {
     $help = "Converts the configuration and the data of tool_moodleload to tool_mooload.
 
 Run it after tool_mooload is installed and before tool_moodleload is uninstalled.
+Create the engine account first (Site administration > Development > MooLoad load tester: engine account).
 Without --run, only displays what would be converted.
+The courses and users created by tool_moodleload are to be declared with declare_test_material.php.
 
 Options:
 -r, --run     Performs the conversion.
@@ -81,8 +85,6 @@ const OLD_COMPONENT = 'tool_moodleload';
 const NEW_COMPONENT = 'tool_mooload';
 /** Component of the committed load test files in the former plugin. */
 const OLD_FILECOMPONENT = 'app_moodleload';
-/** Component of the committed load test files in the new plugin. */
-const NEW_FILECOMPONENT = 'tool_mooload';
 /** Former web service. */
 const OLD_SERVICE = 'moodleload_monitor';
 /** New web service. */
@@ -175,8 +177,7 @@ function tool_mooload_convert_settings(array $oldconfig, bool $dryrun, string $p
 }
 
 /**
- * Moves the committed load test material to the file component of tool_mooload. A purpose already committed in
- * tool_mooload is kept, the former file is left to the uninstall of the former plugin.
+ * Deletes the committed load test files of the former plugin.
  *
  * @param bool $dryrun
  * @param string $prefix prefix of the output lines.
@@ -186,30 +187,15 @@ function tool_mooload_convert_files(bool $dryrun, string $prefix): void {
     $contextid = context_system::instance()->id;
 
     cli_writeln('');
-    cli_writeln('Load test material :');
+    cli_writeln('Load test files :');
     $count = 0;
     foreach (\tool_mooload\external\setup_api::PURPOSES as $purpose) {
-        $oldfiles = $fs->get_area_files($contextid, OLD_FILECOMPONENT, $purpose, false, 'itemid, filepath, filename', false);
-        if (!$oldfiles) {
-            continue;
-        }
-        if (!$fs->is_area_empty($contextid, NEW_FILECOMPONENT, $purpose)) {
-            cli_writeln('  '.$purpose.' : already committed in '.NEW_COMPONENT.', the former file is not converted.');
-            continue;
-        }
-        foreach ($oldfiles as $file) {
-            cli_writeln('  '.$prefix.$purpose.' : '.$file->get_filepath().$file->get_filename().
-                ' ('.display_size($file->get_filesize()).')');
-            if (!$dryrun) {
-                $fs->create_file_from_storedfile(['component' => NEW_FILECOMPONENT], $file);
-            }
-            $count++;
-        }
+        $count += count($fs->get_area_files($contextid, OLD_FILECOMPONENT, $purpose, false, 'id', false));
         if (!$dryrun) {
             $fs->delete_area_files($contextid, OLD_FILECOMPONENT, $purpose);
         }
     }
-    cli_writeln('  '.$count.' file(s) converted.');
+    cli_writeln('  '.$prefix.$count.' file(s) deleted.');
 }
 
 /**
@@ -349,7 +335,7 @@ function tool_mooload_convert_service(array $oldconfig, bool $dryrun, string $pr
         if ($userid === $oldengineid) {
             if (!$newengineid) {
                 cli_writeln('  Token '.$token->id.' of the former engine account : '.NEW_COMPONENT.
-                    ' has no engine account, the token is not converted.');
+                    ' has no engine account, the token is not converted. Create the account first.');
                 continue;
             }
             $userid = $newengineid;

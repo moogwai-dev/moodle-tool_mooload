@@ -48,9 +48,10 @@ $capabilities = [
     // Capability tool/mooload:setuptests.
     /*
      * Grants the holder the right to prepare the load test material : commit uploaded files, restore the test
-     * courses and create the test users. Given to the engine account by the provisioning.
+     * courses and create the test users. The core capabilities of each operation are required as well.
      */
     'tool/mooload:setuptests' => [
+        'riskbitmask'  => RISK_SPAM | RISK_PERSONAL | RISK_XSS | RISK_DATALOSS,
         'captype'      => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => [

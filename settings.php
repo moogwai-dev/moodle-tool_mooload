@@ -37,6 +37,17 @@ if ($hassiteconfig) {
         new lang_string('settings', 'tool_mooload')
     );
 
+    // Engine account : created from its own page, at the request of the administrator.
+    $settings->add(new admin_setting_heading(
+        'tool_mooload/accountheading',
+        new lang_string('accountlink', 'tool_mooload'),
+        new lang_string(
+            'accountsetting_desc',
+            'tool_mooload',
+            (new moodle_url('/admin/tool/mooload/account.php'))->out(false)
+        )
+    ));
+
     // CPU snapshot cache TTL.
     $settings->add(new admin_setting_configtext(
         'tool_mooload/cache_ttl',
@@ -188,6 +199,14 @@ if ($hassiteconfig) {
         'tool_mooload_status',
         new lang_string('statuslink', 'tool_mooload'),
         new moodle_url('/admin/tool/mooload/view.php'),
+        'moodle/site:config'
+    ));
+
+    // Creation of the account MooLoad uses on this site.
+    $ADMIN->add('development', new admin_externalpage(
+        'tool_mooload_account',
+        new lang_string('accountlink', 'tool_mooload'),
+        new moodle_url('/admin/tool/mooload/account.php'),
         'moodle/site:config'
     ));
 
