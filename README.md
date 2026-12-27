@@ -1,16 +1,21 @@
 # MooLoad Monitor (`tool_mooload`)
 
-A Moodle admin tool that exposes a **web-service endpoint** for collecting
-real-time host system metrics — CPU usage, memory, and load averages — from
-the server running your Moodle instance.
-
-Designed to work alongside the **Moogwai** load-testing platform so that
-during a test run you can correlate HTTP response-time measurements with the
-actual resource consumption of the target server.
+MooLoad Monitor connects a Moodle site to **MooLoad**, an online load testing service for Moodle. It lets MooLoad
+prepare the test courses and the test users on the site, follow the load of the server during a test, and it keeps the
+administrator in control: no load test can start on a site that does not allow it.
 
 ---
 
 ## Features
+
+* **Load authorization**: before any test, MooLoad asks the site for its permission. The administrator can refuse the
+  load tests, limit the number of simultaneous users and restrict the hours.
+* **Preparation of the tests**: restoration of the test courses from course backups, creation of the test users from a
+  CSV file, enrolments and groups, course reset between two tests.
+* **Host metrics** during the tests: CPU, memory, load averages, network. A live dashboard is available in Moodle.
+* **Technical environment and profiling runs**, shared for the analysis of the results only if the administrator
+  enables it, category by category, with a preview of what is sent.
+* **Status page**: state of the MooLoad engine and of your scheduled tests, link to the MooLoad platform.
 
 | Metric | Source | Notes |
 |---|---|---|
@@ -22,26 +27,89 @@ actual resource consumption of the target server.
 
 ## Requirements
 
-* Moodle **4.3** or later (MATURITY_ALPHA; tested against 4.5)
-* PHP 8.1+ (uses named arguments, `str_starts_with`, and `match`)
-* Linux host with a readable `/proc` filesystem for CPU & memory metrics
-* Web services **enabled** in Moodle (Site admin → Advanced features)
-* REST or equivalent web-service protocol enabled
+* Moodle **5.1 to 5.3** for this branch (release candidate). Other branches of the plugin cover older versions.
+* PHP 8.2 or later
+* Linux host with a readable `/proc` filesystem for the CPU and memory metrics
+* Web services and the REST protocol enabled, and a site that MooLoad can reach
+* A MooLoad account
+
+---
+
+## What the plugin creates on the site
+
+**At install**: its settings, two capabilities, one scheduled task and the web service *MooLoad Monitor*, restricted to
+authorised users. No user, no role and no token.
+
+**When an administrator asks for it**, from the page *Site administration > Development > MooLoad load tester: engine
+account*:
+
+* the user `mooload`, with a random password that nobody knows and e-mails disabled ;
+* the role `mooloadws`, assigned to it in the system context, with only the capabilities listed in
+  `classes/local/provisioning.php`. It can give the roles student, teacher and editing teacher, in courses ;
+* the course category *Load Tests* ;
+* a web service token, valid for three months, displayed once.
+
+If a user or a role of the same name already exists and was not created by the plugin, nothing is done.
+
+**When MooLoad prepares a test**: test courses in the *Load Tests* category, test users, their enrolments and groups.
+
+Everything the plugin created for itself is removed at uninstall. The test courses, their category when it is not empty,
+and the test users are kept.
 
 ---
 
 ## Installation
 
-1. Copy the `mooload` directory into `<moodle_root>/admin/tool/`.
-2. Visit **Site administration → Notifications** to run the upgrade script.
-3. Enable web services if not already done:
-   *Site admin → Advanced features → Enable web services*.
-4. Enable the REST protocol:
-   *Site admin → Server → Web services → Manage protocols → REST → Enable*.
-5. Create a dedicated Moodle user for the monitoring token (e.g. `mooload_ws`).
-6. Assign the **MooLoad Monitor** service to that user and generate a token:
-   *Site admin → Server → Web services → Manage tokens → Add*.
-7. Grant the user the `tool/mooload:readmetrics` capability in the **system** context.
+1. Copy the `mooload` directory into `<moodle_root>/public/admin/tool/`.
+2. Visit **Site administration > Notifications** to install the plugin.
+3. Enable the web services (*Advanced features*) and the REST protocol (*Server > Web services > Manage protocols*).
+4. Open **Site administration > Development > MooLoad load tester: engine account**, and create the account.
+5. Copy the token into the settings of the site in MooLoad. When it expires, come back to this page to get a new one.
+
+### With your own account
+
+Instead of step 4, you can use an account and a role of your own:
+
+1. create a user, and a role assignable in the system context, with the capabilities of the constant `CAPABILITIES` of
+   `classes/local/provisioning.php`. For the metrics alone, `webservice/rest:use` and `tool/mooload:readmetrics` are enough ;
+2. in *Users > Permissions > Define roles > Allow role assignments*, allow this role to assign those of the test users ;
+3. assign the role to the user in the system context, and add the user to the authorised users of *MooLoad Monitor* ;
+4. create a token for this user on *MooLoad Monitor* (*Server > Web services > Manage tokens*) ;
+5. create a top level category named *Load Tests* (in the site language) for the test courses.
+
+---
+
+## Safety of the preparation functions
+
+* Only the **test users** created by the plugin are updated or enrolled. Any other existing user is refused, and a site
+  administrator always is.
+* Only the **test courses** restored by the plugin are replaced, reset or given users. A course of the same short name
+  that the plugin did not create is refused. The previous test course is deleted only once the new backup is checked.
+* The core capabilities of each operation are required, on top of `tool/mooload:setuptests`, and only the roles the
+  account may assign are accepted. The enrolment method must let a user enrol another one: use `manual`.
+* The users file is deleted at the end of its import. A file left by an unfinished preparation, and the course backups,
+  are deleted after one day by a scheduled task.
+
+To use courses or users that the plugin did not record (created by hand, or before X.X.0032), declare them once. A declared
+course can be deleted and replaced by MooLoad:
+
+```
+php admin/tool/mooload/cli/declare_test_material.php --courses=MDT1,MDT2 --usersfile=/path/to/users.csv --run
+```
+
+---
+
+## Data exchanged with MooLoad
+
+MooLoad calls the site through its web services, with the token. It receives:
+
+* the site address, identifier and plugin version, and the limits set by the administrator ;
+* the host metrics during the tests ;
+* the ids of the test courses and of their activities, the profile and the courses of the test users ;
+* the technical environment and the profiling runs, **only** if the administrator shares them (disabled by default).
+
+The status page calls the MooLoad front end set in the settings, with the site address and the token given by MooLoad.
+MooLoad does not request the data of the real users of the site.
 
 ---
 
@@ -81,11 +149,12 @@ GET /webservice/rest/server.php
 
 ---
 
-## Capability
+## Capabilities
 
 | Capability | Default | Description |
 |---|---|---|
-| `tool/mooload:readmetrics` | Manager | Required to call the web-service function |
+| `tool/mooload:readmetrics` | Manager | Load authorization, host metrics, shared environment and profiling runs |
+| `tool/mooload:setuptests` | Manager | Preparation of the test courses and users, with the core capabilities of each operation |
 
 ---
 
@@ -93,21 +162,16 @@ GET /webservice/rest/server.php
 
 | Setting | Default | Description |
 |---|---|---|
-| `tool_mooload/cache_ttl` | 5 s | How long the CPU snapshot is kept in MUC |
-| `tool_mooload/frontendurl` | (empty) | Base URL of the MooLoad front end |
-| `tool_mooload/token` | (empty) | Web service token given by MooLoad |
-| `tool_mooload/timeout` | 10 s | Request timeout towards the front end |
-| `tool_mooload/httpauthuser` | (empty) | Optional HTTP authentication user of the front end (none sent when empty) |
-| `tool_mooload/httpauthpassword` | (empty) | Optional HTTP authentication password |
-| `tool_mooload/httpauthmethod` | basic | HTTP authentication scheme : basic, digest or any (negotiated) |
-
----
-
-## License
-
-GNU General Public License v3.0 — see [COPYING](https://www.gnu.org/licenses/gpl-3.0.html).
-
-Copyright © 2026 Valery Fremaux <valery.fremaux@gmail.com>
+| `allowload` | yes | Allow load tests on this site |
+| `maxload` | 0 | Max number of simultaneous users, 0 for no limit |
+| `allowedhours` | (empty) | Time windows of the load tests, empty for any time |
+| `cache_ttl` | 5 s | How long the CPU snapshot is kept in MUC |
+| `frontendurl` | (empty) | Base URL of the MooLoad front end |
+| `token` | (empty) | Web service token given by MooLoad |
+| `timeout` | 10 s | Request timeout towards the front end |
+| `httpauthuser`, `httpauthpassword`, `httpauthmethod` | (empty), basic | Optional HTTP authentication of the front end |
+| `envshare_*` | no | Categories of the technical environment shared with MooLoad |
+| `profilingshare`, `profilingsharedata` | no | Profiling runs and call graphs shared with MooLoad |
 
 ---
 
@@ -123,6 +187,14 @@ Set the front URL and the token in the plugin settings (`tool_mooload/frontendur
 
 When the front end is protected by an HTTP authentication (a preproduction behind a .htpasswd for instance),
 fill the optional HTTP user / password / method settings : they are sent with every web service call.
+
+---
+
+## License
+
+GNU General Public License v3.0 — see [COPYING](https://www.gnu.org/licenses/gpl-3.0.html).
+
+Copyright © 2026 Valery Fremaux <valery.fremaux@gmail.com>
 
 ---
 
@@ -299,3 +371,19 @@ Fix: the status page and the link to the MooLoad front failed ("Can't find data 
 external_functions"): the client called tool_mooload_get_engine_status, get_my_jobs and get_site_login_url, while
 the MooLoad application declares these functions with the app_mooload_ prefix.
 The engine address and port rows and the injector list are hidden when the front does not give them (client view).
+
+X.X.0032 - 2026-12-27
+Security review of the Moodle plugins directory. Upgrade needed.
+- Users import: only the test users created by the plugin are updated or enrolled, never an administrator. Requires
+  moodle/user:create and moodle/user:update.
+- Course restoration: only a test course restored by the plugin is replaced, with moodle/course:delete, once the backup is
+  checked. Course reset: test courses only.
+- Enrolments: test courses only, with the enrolment, role assignment and group capabilities of the caller.
+- cli/declare_test_material.php declares the courses and users created before this version, or by hand.
+- The install and the upgrade no longer create the engine account. It is created on request from the new page
+  account.php, with a dedicated role instead of the manager role ; an existing user or role is never taken over. The token
+  is displayed once. An existing engine account goes on working ; updating it from the page withdraws its manager role.
+- The users file is deleted after the import, the files left are deleted after one day (scheduled task). Privacy provider.
+- The answer of the login ticket request is no longer written in the debug trace.
+- Fix: the users import stopped ("Call to undefined function groups_add_member()") when a row had a groupname column.
+- Adds the missing cachedef_metrics string. cli/convert_from_moodleload.php deletes the old files instead of moving them.

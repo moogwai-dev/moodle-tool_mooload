@@ -191,8 +191,9 @@ class client {
      *
      * @param \curl $curl the curl wrapper after the call
      * @param string $raw the raw response body
+     * @param string $wsfunction the called function
      */
-    protected static function trace_response(\curl $curl, string $raw): void {
+    protected static function trace_response(\curl $curl, string $raw, string $wsfunction): void {
         $info = $curl->get_info();
         $sentheaders = (string)($info['request_header'] ?? '');
         $sentheaders = preg_replace('/^(Authorization:\s*\S+)\s+.*$/mi', '$1 ***', $sentheaders);
@@ -203,10 +204,27 @@ class client {
         $out .= "Request headers sent:\n".$sentheaders."\n";
         $out .= "Curl info: ".self::dump($info)."\n";
         $out .= "Response headers: ".self::dump($curl->get_raw_response())."\n";
-        // A login ticket is a credential : never write it in the trace.
-        $body = preg_replace('/(ticket(=|%3D))[^"&\\\\\s]+/i', '$1***', substr($raw, 0, 4000));
-        $out .= "Body (".strlen($raw)." bytes, first 4000):\n".$body."\n";
+        $out .= "Body (".strlen($raw)." bytes, first 4000):\n".self::printable_body($wsfunction, $raw, 4000)."\n";
         debug_trace($out, TRACE_DEBUG);
+    }
+
+    /**
+     * Start of a response body, for the traces and the debug messages. The answer of the login ticket function holds a
+     * credential, in several forms : it is never given.
+     *
+     * @param string $wsfunction the called function
+     * @param string $raw the raw response body
+     * @param int $length max number of bytes
+     * @return string
+     */
+    protected static function printable_body(string $wsfunction, string $raw, int $length): string {
+        if ($raw === '') {
+            return '(empty)';
+        }
+        if ($wsfunction === self::WSFUNCTION_SITE_LOGIN_URL) {
+            return '(not shown : login ticket request)';
+        }
+        return substr($raw, 0, $length);
     }
 
     /**
@@ -304,7 +322,7 @@ class client {
             'Redirects: '.($info['redirect_count'] ?? 0),
             'JSON error: '.json_last_error_msg(),
             'Body length: '.strlen($raw),
-            'Body start: '.($raw === '' ? '(empty)' : \core_text::substr(trim(strip_tags($raw)), 0, 800)),
+            'Body start: '.\core_text::substr(trim(strip_tags(self::printable_body($wsfunction, $raw, 4000))), 0, 800),
         ];
         return implode(' | ', $parts);
     }
@@ -359,7 +377,7 @@ class client {
         $raw = $curl->post($url, $params, $options);
 
         if ($tracing) {
-            self::trace_response($curl, (string)$raw);
+            self::trace_response($curl, (string)$raw, $wsfunction);
         }
 
         if ($curl->get_errno()) {

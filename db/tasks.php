@@ -15,29 +15,23 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Post install steps of tool_mooload : provisioning of the MooLoad engine account.
+ * Scheduled tasks of tool_mooload.
  *
  * @package   tool_mooload
  * @copyright 2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/**
- * Creates the engine account, authorises it on the web service, gives it its roles and its initial token.
- * The token is not displayed here : it is listed in Site administration > Server > Web services > Manage tokens.
- *
- * @return bool
- */
-function xmldb_tool_mooload_install() {
-    \tool_mooload\local\provisioning::install();
-    return true;
-}
+defined('MOODLE_INTERNAL') || die();
 
-/**
- * Replays the provisioning when an install was interrupted. The sequence is idempotent.
- *
- * @return bool
- */
-function xmldb_tool_mooload_install_recovery() {
-    return xmldb_tool_mooload_install();
-}
+$tasks = [
+    [
+        'classname' => 'tool_mooload\task\cleanup_files',
+        'blocking' => 0,
+        'minute' => 'R',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
+];

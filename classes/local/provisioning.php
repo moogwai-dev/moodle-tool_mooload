@@ -23,9 +23,10 @@ namespace tool_mooload\local;
 /**
  * Provisioning of the account used by the MooLoad engine to talk to this site.
  *
- * Every step is idempotent, so the sequence can be replayed (install recovery, upgrade) without side effect.
+ * Nothing is done at install or upgrade : the sequence only runs when an administrator asks for it (account.php).
+ * Every step is idempotent, so it can be replayed, to get a new token or to complete the role after an upgrade.
  * What the plugin creates itself is recorded in its configuration, and only that is removed at uninstall :
- * an account or a role that existed before the plugin is never deleted.
+ * an account or a role that the plugin did not create is never used nor deleted, the sequence refuses to run.
  *
  * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
@@ -50,26 +51,66 @@ class provisioning {
     /** @var string Shortname of the web service the account is allowed to call. */
     const SERVICE = 'mooload_monitor';
 
-    /** @var string Shortname of the role giving the right to use the REST protocol. */
+    /** @var string Shortname of the role holding the rights of the account. */
     const ROLESHORTNAME = 'mooloadws';
 
     /** @var string Lifetime of the initial token, as understood by strtotime(). */
     const TOKENLIFETIME = '+3 months';
 
+    /** @var string[] Archetypes of the roles the account can give to the test users, in the test courses. */
+    const ASSIGNABLE_ARCHETYPES = ['student', 'teacher', 'editingteacher'];
+
+    /** @var string[] Capabilities of the role : what the functions of the web service need, nothing more. */
+    const CAPABILITIES = [
+        // Access to the web service.
+        'webservice/rest:use',
+        'tool/mooload:readmetrics',
+        'tool/mooload:setuptests',
+        // Finding the test courses and users, checking the enrolments.
+        'moodle/category:viewhiddencategories',
+        'moodle/course:view',
+        'moodle/course:viewhiddencourses',
+        'moodle/course:viewparticipants',
+        'moodle/user:viewdetails',
+        'moodle/user:viewalldetails',
+        // Restoring a complete course backup, replacing and resetting the test courses.
+        'moodle/course:create',
+        'moodle/course:delete',
+        'moodle/course:reset',
+        'moodle/course:update',
+        'moodle/course:changefullname',
+        'moodle/course:changeshortname',
+        'moodle/course:changeidnumber',
+        'moodle/course:changesummary',
+        'moodle/course:setforcedlanguage',
+        'moodle/restore:restorecourse',
+        'moodle/restore:configure',
+        'moodle/restore:rolldates',
+        'moodle/restore:userinfo',
+        'moodle/restore:createuser',
+        'moodle/question:add',
+        'moodle/question:managecategory',
+        // Creating and enrolling the test users.
+        'moodle/user:create',
+        'moodle/user:update',
+        'moodle/role:assign',
+        'moodle/course:enrolconfig',
+        'moodle/course:managegroups',
+        'enrol/manual:config',
+        'enrol/manual:enrol',
+    ];
+
     /**
-     * Runs the whole provisioning sequence.
+     * Runs the whole provisioning sequence. Nothing is changed when the account or the role belong to somebody else.
      *
-     * @return \stdClass userid, usercreated (bool) and token (string, null when a token already existed).
+     * @return \stdClass userid, usercreated (bool) and token (string, null when a valid token already existed).
+     * @throws \moodle_exception when a user or a role that the plugin did not create has the expected name.
      */
     public static function install(): \stdClass {
         global $CFG;
-        require_once($CFG->libdir.'/upgradelib.php');
         require_once($CFG->dirroot.'/webservice/lib.php');
 
-        // The plugin capabilities and service are normally registered after db/install.php : do it now, as the
-        // sequence needs both. Registering twice is harmless.
-        update_capabilities(self::COMPONENT);
-        external_update_descriptions(self::COMPONENT);
+        self::check_conflicts();
 
         $service = self::get_service();
         [$user, $created] = self::ensure_user();
@@ -85,11 +126,47 @@ class provisioning {
     }
 
     /**
+     * Gets the engine account created by the plugin.
+     * @return \stdClass|null the user record, null when the account has not been created.
+     */
+    public static function get_user(): ?\stdClass {
+        global $DB;
+
+        $userid = (int)get_config(self::COMPONENT, 'provisioneduserid');
+        if (!$userid || !get_config(self::COMPONENT, 'provisioneduserowned')) {
+            return null;
+        }
+        return $DB->get_record('user', ['id' => $userid, 'deleted' => 0]) ?: null;
+    }
+
+    /**
+     * Refuses to go on when the expected username or role name is used by something the plugin did not create.
+     */
+    protected static function check_conflicts(): void {
+        global $CFG, $DB;
+
+        $conditions = ['username' => self::USERNAME, 'mnethostid' => $CFG->mnet_localhost_id, 'deleted' => 0];
+        $userid = (int)$DB->get_field('user', 'id', $conditions);
+        $owned = self::get_user();
+        if ($userid && (!$owned || (int)$owned->id !== $userid)) {
+            throw new \moodle_exception('provisionuserexists', 'tool_mooload', '', self::USERNAME);
+        }
+
+        $roleid = (int)$DB->get_field('role', 'id', ['shortname' => self::ROLESHORTNAME]);
+        if ($roleid && $roleid !== (int)get_config(self::COMPONENT, 'provisionedroleid')) {
+            throw new \moodle_exception('provisionroleexists', 'tool_mooload', '', self::ROLESHORTNAME);
+        }
+    }
+
+    /**
      * Removes what the provisioning created : tokens, authorisation, role assignments, role and account.
      * Runs before the service itself is deleted by the uninstall process.
      */
     public static function uninstall(): void {
         global $DB;
+
+        // The committed load test files and the marks of the test users are removed with the plugin.
+        material::uninstall();
 
         $userid = (int)get_config(self::COMPONENT, 'provisioneduserid');
         if ($userid === 0) {
@@ -106,8 +183,6 @@ class provisioning {
         role_unassign_all(['userid' => $userid, 'component' => self::COMPONENT]);
 
         self::remove_category();
-        // The committed load test files are removed with the plugin.
-        get_file_storage()->delete_area_files(\context_system::instance()->id, 'tool_mooload');
 
         $roleid = (int)get_config(self::COMPONENT, 'provisionedroleid');
         if ($roleid && $DB->record_exists('role', ['id' => $roleid])) {
@@ -184,8 +259,7 @@ class provisioning {
         global $CFG, $DB;
         require_once($CFG->dirroot.'/user/lib.php');
 
-        $conditions = ['username' => self::USERNAME, 'mnethostid' => $CFG->mnet_localhost_id, 'deleted' => 0];
-        $user = $DB->get_record('user', $conditions);
+        $user = self::get_user();
         $created = false;
 
         if (!$user) {
@@ -209,9 +283,9 @@ class provisioning {
             $created = true;
         }
 
-        if ($created || (int)get_config(self::COMPONENT, 'provisioneduserid') !== (int)$user->id) {
+        if ($created) {
             set_config('provisioneduserid', $user->id, self::COMPONENT);
-            set_config('provisioneduserowned', $created ? 1 : 0, self::COMPONENT);
+            set_config('provisioneduserowned', 1, self::COMPONENT);
         }
         return [$user, $created];
     }
@@ -232,29 +306,20 @@ class provisioning {
     }
 
     /**
-     * Gives the account the manager role and the right to use the REST protocol, at system level.
-     *
-     * The manager archetype does not carry webservice/rest:use : without the dedicated role the token would be refused.
+     * Gives the account its dedicated role, at system level. The manager role given by the first versions of the plugin
+     * is withdrawn.
      *
      * @param \stdClass $user
      */
     protected static function ensure_roles(\stdClass $user): void {
         $context = \context_system::instance();
-
-        $managers = get_archetype_roles('manager');
-        $manager = reset($managers);
-        if ($manager) {
-            role_assign($manager->id, $user->id, $context->id, self::COMPONENT);
-        } else {
-            $message = 'tool_mooload: no role of the manager archetype, the engine account has no management rights.';
-            debugging($message, DEBUG_NORMAL);
-        }
-
-        role_assign(self::ensure_service_role($context), $user->id, $context->id, self::COMPONENT);
+        $roleid = self::ensure_service_role($context);
+        role_unassign_all(['userid' => $user->id, 'contextid' => $context->id, 'component' => self::COMPONENT]);
+        role_assign($roleid, $user->id, $context->id, self::COMPONENT);
     }
 
     /**
-     * Gets the role allowing the REST protocol, creating it when needed.
+     * Gets the role of the account, creating it when needed. A permission changed by an administrator is kept.
      *
      * @param \context $context the system context.
      * @return int the role id.
@@ -262,10 +327,8 @@ class provisioning {
     protected static function ensure_service_role(\context $context): int {
         global $DB;
 
-        $role = $DB->get_record('role', ['shortname' => self::ROLESHORTNAME]);
-        if ($role) {
-            $roleid = (int)$role->id;
-        } else {
+        $roleid = (int)$DB->get_field('role', 'id', ['shortname' => self::ROLESHORTNAME]);
+        if (!$roleid) {
             $roleid = (int)create_role(
                 get_string('wsrolename', self::COMPONENT),
                 self::ROLESHORTNAME,
@@ -274,26 +337,41 @@ class provisioning {
             set_role_contextlevels($roleid, [CONTEXT_SYSTEM]);
             set_config('provisionedroleid', $roleid, self::COMPONENT);
         }
-        assign_capability('webservice/rest:use', CAP_ALLOW, $roleid, $context->id, true);
+
+        foreach (self::CAPABILITIES as $capability) {
+            if (get_capability_info($capability)) {
+                assign_capability($capability, CAP_ALLOW, $roleid, $context->id);
+            }
+        }
+
+        foreach (self::ASSIGNABLE_ARCHETYPES as $archetype) {
+            foreach (get_archetype_roles($archetype) as $role) {
+                if (!$DB->record_exists('role_allow_assign', ['roleid' => $roleid, 'allowassign' => $role->id])) {
+                    core_role_set_assign_allowed($roleid, $role->id);
+                }
+            }
+        }
         return $roleid;
     }
-
     /**
      * Creates the initial token of the account on the web service, valid for three months.
      *
      * @param \stdClass $user
      * @param \stdClass $service
-     * @return string|null the token, or null when the account already has a permanent token on the service.
+     * @return string|null the token, or null when the account already has a valid permanent token on the service.
      */
     protected static function ensure_token(\stdClass $user, \stdClass $service): ?string {
         global $DB;
 
-        $conditions = [
+        $select = 'userid = :userid AND externalserviceid = :serviceid AND tokentype = :type
+            AND (validuntil IS NULL OR validuntil = 0 OR validuntil > :now)';
+        $params = [
             'userid' => $user->id,
-            'externalserviceid' => $service->id,
-            'tokentype' => EXTERNAL_TOKEN_PERMANENT,
+            'serviceid' => $service->id,
+            'type' => EXTERNAL_TOKEN_PERMANENT,
+            'now' => time(),
         ];
-        if ($DB->record_exists('external_tokens', $conditions)) {
+        if ($DB->record_exists_select('external_tokens', $select, $params)) {
             return null;
         }
 

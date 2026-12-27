@@ -24,8 +24,7 @@ namespace tool_mooload\local;
 /**
  * Tests of the provisioning of the MooLoad engine account.
  *
- * The plugin install has already run the provisioning when the test site was initialised : every test starts from a
- * provisioned site, and replays the sequence to check it is idempotent.
+ * The plugin install creates nothing : every test starts from a site without engine account.
  *
  * @package    tool_mooload
  * @covers     \tool_mooload\local\provisioning
@@ -71,17 +70,20 @@ final class provisioning_test extends \advanced_testcase {
     }
 
     /**
-     * Removes the provisioning, then forgets what it recorded, to start from a site never provisioned.
+     * The install of the plugin creates no account, no role and no category by itself.
      */
-    protected function unprovision(): void {
-        provisioning::uninstall();
-        foreach (['userid', 'userowned', 'roleid', 'categoryid', 'categoryowned'] as $name) {
-            unset_config('provisioned'.$name, provisioning::COMPONENT);
-        }
+    public function test_nothing_without_request(): void {
+        global $DB;
+
+        $this->assertFalse($DB->record_exists('user', ['username' => provisioning::USERNAME]));
+        $this->assertEquals(0, $this->service_roleid());
+        $this->assertFalse($DB->record_exists('external_tokens', ['externalserviceid' => $this->service()->id]));
+        $this->assertFalse(get_config(provisioning::COMPONENT, 'provisionedcategoryid'));
+        $this->assertNull(provisioning::get_user());
     }
 
     /**
-     * The install creates the account and gives it everything it needs to call the web service.
+     * The provisioning creates the account and gives it everything it needs to call the web service.
      */
     public function test_install_provisions_account(): void {
         global $DB;
@@ -104,22 +106,26 @@ final class provisioning_test extends \advanced_testcase {
         $conditions['tokentype'] = EXTERNAL_TOKEN_PERMANENT;
         $this->assertEquals(1, $DB->count_records('external_tokens', $conditions));
 
-        // The manager role and the REST role, both at system level.
+        // One dedicated role at system level, and no manager role.
         $roleid = $this->service_roleid();
         $this->assertNotEmpty($roleid);
         $this->assertEquals($roleid, (int)get_config(provisioning::COMPONENT, 'provisionedroleid'));
-        $this->assertEquals(2, $this->count_assignments($result->userid));
-        $systemid = \context_system::instance()->id;
-        $this->assertTrue(user_has_role_assignment($result->userid, $roleid, $systemid));
-        $managers = get_archetype_roles('manager');
-        $this->assertTrue(user_has_role_assignment($result->userid, reset($managers)->id, $systemid));
-        $capability = [
-            'roleid' => $roleid,
-            'capability' => 'webservice/rest:use',
-            'contextid' => $systemid,
-            'permission' => CAP_ALLOW,
-        ];
-        $this->assertTrue($DB->record_exists('role_capabilities', $capability));
+        $this->assertEquals(1, $this->count_assignments($result->userid));
+        $context = \context_system::instance();
+        $this->assertTrue(user_has_role_assignment($result->userid, $roleid, $context->id));
+        foreach (provisioning::CAPABILITIES as $capability) {
+            $this->assertTrue(has_capability($capability, $context, $result->userid), $capability);
+        }
+        foreach (['moodle/site:config', 'moodle/role:manage', 'moodle/user:delete', 'moodle/user:loginas'] as $capability) {
+            $this->assertFalse(has_capability($capability, $context, $result->userid), $capability);
+        }
+
+        // The roles the account can give : not the manager.
+        $this->setUser($result->userid);
+        $course = $this->getDataGenerator()->create_course();
+        $roles = get_assignable_roles(\context_course::instance($course->id), ROLENAME_SHORT);
+        sort($roles);
+        $this->assertSame(['editingteacher', 'student', 'teacher'], $roles);
 
         // The category of the load test material.
         $categoryid = (int)get_config(provisioning::COMPONENT, 'provisionedcategoryid');
@@ -150,7 +156,7 @@ final class provisioning_test extends \advanced_testcase {
         $this->assertEquals(1, $DB->count_records('external_tokens', $conditions));
         $this->assertEquals(1, $DB->count_records('user', ['username' => provisioning::USERNAME, 'deleted' => 0]));
         $this->assertEquals(1, $DB->count_records('role', ['shortname' => provisioning::ROLESHORTNAME]));
-        $this->assertEquals(2, $this->count_assignments($second->userid));
+        $this->assertEquals(1, $this->count_assignments($second->userid));
         $this->assertEquals($categories, $DB->count_records('course_categories'));
     }
 
@@ -159,9 +165,6 @@ final class provisioning_test extends \advanced_testcase {
      */
     public function test_install_from_scratch(): void {
         global $DB;
-
-        $this->unprovision();
-        $this->assertEquals(0, $this->service_roleid());
 
         $before = time();
         $result = provisioning::install();
@@ -194,6 +197,37 @@ final class provisioning_test extends \advanced_testcase {
         $second = provisioning::install();
         $this->assertIsString($second->token);
         $this->assertTrue($DB->record_exists('external_tokens', ['token' => $second->token, 'userid' => $first->userid]));
+    }
+
+    /**
+     * An expired token is replaced by a new one.
+     */
+    public function test_install_replaces_expired_token(): void {
+        global $DB;
+
+        $first = provisioning::install();
+        $DB->set_field('external_tokens', 'validuntil', time() - 10, ['token' => $first->token]);
+        $second = provisioning::install();
+        $this->assertIsString($second->token);
+        $this->assertNotEquals($first->token, $second->token);
+    }
+
+    /**
+     * The manager role given by the first versions of the plugin is withdrawn, the one given by hand is kept.
+     */
+    public function test_install_withdraws_manager_role(): void {
+        $result = provisioning::install();
+        $managers = get_archetype_roles('manager');
+        $managerid = reset($managers)->id;
+        $systemid = \context_system::instance()->id;
+
+        role_assign($managerid, $result->userid, $systemid, provisioning::COMPONENT);
+        provisioning::install();
+        $this->assertFalse(user_has_role_assignment($result->userid, $managerid, $systemid));
+
+        role_assign($managerid, $result->userid, $systemid);
+        provisioning::install();
+        $this->assertTrue(user_has_role_assignment($result->userid, $managerid, $systemid));
     }
 
     /**
@@ -233,37 +267,42 @@ final class provisioning_test extends \advanced_testcase {
     }
 
     /**
-     * An account that existed before the plugin is kept at uninstall, only its rights are removed.
+     * An account of the same name that the plugin did not create is not taken over, and nothing is created.
      */
-    public function test_existing_account_is_kept(): void {
+    public function test_existing_account_is_refused(): void {
         global $DB;
 
-        $this->unprovision();
         $user = $this->getDataGenerator()->create_user(['username' => provisioning::USERNAME]);
-
-        $result = provisioning::install();
-        $this->assertEquals((int)$user->id, $result->userid);
-        $this->assertFalse($result->usercreated);
-        $this->assertEquals(0, (int)get_config(provisioning::COMPONENT, 'provisioneduserowned'));
-
-        provisioning::uninstall();
-
-        $this->assertEquals(0, (int)$DB->get_field('user', 'deleted', ['id' => $user->id]));
+        try {
+            provisioning::install();
+            $this->fail('A moodle_exception was expected.');
+        } catch (\moodle_exception $ex) {
+            $this->assertSame('provisionuserexists', $ex->errorcode);
+        }
+        $this->assertEquals(0, $this->count_assignments((int)$user->id));
         $this->assertFalse($DB->record_exists('external_tokens', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('external_services_users', ['userid' => $user->id]));
-        $this->assertEquals(0, $this->count_assignments((int)$user->id));
+        $this->assertEquals(0, $this->service_roleid());
+
+        provisioning::uninstall();
+        $this->assertEquals(0, (int)$DB->get_field('user', 'deleted', ['id' => $user->id]));
     }
 
     /**
-     * A REST role that existed before the plugin is used, and kept at uninstall.
+     * A role of the same name that the plugin did not create is not taken over, and nothing is created.
      */
-    public function test_existing_role_is_kept(): void {
-        $this->unprovision();
-        $roleid = create_role('Existing REST role', provisioning::ROLESHORTNAME, '');
+    public function test_existing_role_is_refused(): void {
+        global $DB;
 
-        provisioning::install();
-        $this->assertEquals($roleid, $this->service_roleid());
-        $this->assertFalse(get_config(provisioning::COMPONENT, 'provisionedroleid'));
+        $roleid = create_role('Existing REST role', provisioning::ROLESHORTNAME, '');
+        try {
+            provisioning::install();
+            $this->fail('A moodle_exception was expected.');
+        } catch (\moodle_exception $ex) {
+            $this->assertSame('provisionroleexists', $ex->errorcode);
+        }
+        $this->assertFalse($DB->record_exists('user', ['username' => provisioning::USERNAME]));
+        $this->assertFalse($DB->record_exists('role_capabilities', ['roleid' => $roleid]));
 
         provisioning::uninstall();
         $this->assertEquals($roleid, $this->service_roleid());
@@ -275,7 +314,6 @@ final class provisioning_test extends \advanced_testcase {
     public function test_existing_category_is_kept(): void {
         global $DB;
 
-        $this->unprovision();
         $name = get_string('mooloadcategoryname', provisioning::COMPONENT);
         $category = $this->getDataGenerator()->create_category(['name' => $name, 'parent' => 0]);
 

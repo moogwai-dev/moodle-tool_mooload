@@ -17,6 +17,7 @@
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 namespace tool_mooload\external;
 
@@ -31,6 +32,7 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_text;
+use tool_mooload\local\material;
 
 require_once($CFG->dirroot.'/course/lib.php');
 
@@ -38,11 +40,22 @@ require_once($CFG->dirroot.'/course/lib.php');
  * Web service functions preparing the load test material : course backups and users.
  *
  * The material is uploaded through webservice/upload.php into a draft area, committed here into a file area of
- * the system context, then used by the two other functions. Only one file is kept per purpose.
+ * the system context, then used by the two other functions. Only one file is kept per purpose. The users file is deleted
+ * once imported, and any file left is deleted after one day (scheduled task cleanup_files).
+ *
+ * The functions only change the courses and the users created by the plugin (see tool_mooload\local\material), with the
+ * core capabilities of the caller on top of the capability of the plugin.
  *
  * @package    tool_mooload
  * @copyright  2026 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @SuppressWarnings(PHPMD.ExcessiveClassLength)
+ * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 class setup_api extends external_api {
     /** @var string[] Purposes a committed file can have. */
@@ -115,6 +128,7 @@ class setup_api extends external_api {
             'itemid' => 0,
             'filepath' => '/',
             'filename' => $draft->get_filename(),
+            'timecreated' => time(),
         ], $draft);
         $fs->delete_area_files($usercontext->id, 'user', 'draft', $params['draftitemid']);
 
@@ -157,15 +171,16 @@ class setup_api extends external_api {
     }
 
     /**
-     * Restores a committed course backup into a category. A course with the same shortname is deleted first,
-     * so that the test material is updated.
+     * Restores a committed course backup into a category. A test course of the same shortname, created by a previous
+     * call, is replaced : it is deleted only once the backup has been checked. A course of the same shortname that the
+     * plugin did not create is never touched, the call is refused.
      *
      * @param int $storedfileid id of the committed backup.
      * @param int $categoryid id of the target category, 0 for the category of the load tests.
      * @return array the restored course.
      */
     public static function restore_course(int $storedfileid, int $categoryid = 0): array {
-        global $CFG, $DB, $USER;
+        global $CFG, $DB;
         require_once($CFG->dirroot.'/course/lib.php');
         require_once($CFG->dirroot.'/backup/util/includes/restore_includes.php');
 
@@ -188,13 +203,54 @@ class setup_api extends external_api {
             $file->extract_to_pathname(get_file_packer('application/vnd.moodle.backup'), $backuppath);
             $info = self::read_backup_information($backuppath);
 
-            // Update of the test material : the course restored by a previous run is replaced.
+            // Update of the test material : only a course restored by a previous run can be replaced.
             $existing = $DB->get_record('course', ['shortname' => $info->shortname]);
             if ($existing) {
-                delete_course($existing, false);
+                if (!material::is_test_course($existing)) {
+                    throw new \moodle_exception('setupcoursenottest', 'tool_mooload', '', $info->shortname);
+                }
+                require_capability('moodle/course:delete', \context_course::instance($existing->id));
             }
 
-            $courseid = \restore_dbops::create_new_course($info->fullname, $info->shortname, $category->id);
+            $courseid = self::restore_new_course($tempdir, $info, (int)$category->id, $existing ?: null);
+            self::restore_course_idnumber($courseid, $backuppath);
+        } finally {
+            fulldelete($backuppath);
+        }
+
+        return [
+            'courseid' => $courseid,
+            'shortname' => $DB->get_field('course', 'shortname', ['id' => $courseid], MUST_EXIST),
+            'categoryid' => (int)$category->id,
+        ];
+    }
+
+    /**
+     * Restores an extracted backup into a new course, recorded as a test course. The course to replace is deleted between
+     * the check of the backup and the restoration itself, which then finds its names free, and cannot link the new course
+     * to the questions of the previous one. Nothing remains of the new course when the restoration fails.
+     *
+     * @param string $tempdir name of the backup temp directory.
+     * @param \stdClass $info identity of the course, see read_backup_information().
+     * @param int $categoryid id of the target category.
+     * @param \stdClass|null $replaced the test course to replace.
+     * @return int the id of the new course.
+     */
+    protected static function restore_new_course(
+        string $tempdir,
+        \stdClass $info,
+        int $categoryid,
+        ?\stdClass $replaced
+    ): int {
+        global $USER;
+
+        // Temporary names if the course to replace still exists : the restoration sets those of the backup.
+        [$fullname, $shortname] = \restore_dbops::calculate_course_names(0, $info->fullname, $info->shortname);
+        $courseid = (int)\restore_dbops::create_new_course($fullname, $shortname, $categoryid);
+        // Recorded at once : a restoration killed by the server must stay replaceable.
+        material::mark_course($courseid);
+        $controller = null;
+        try {
             $controller = new \restore_controller(
                 $tempdir,
                 $courseid,
@@ -203,25 +259,28 @@ class setup_api extends external_api {
                 $USER->id,
                 \backup::TARGET_NEW_COURSE
             );
-            $controller->execute_precheck();
-            $precheck = $controller->get_precheck_results();
-            if (array_key_exists('errors', $precheck)) {
-                $controller->destroy();
-                delete_course($courseid, false);
+            // The temporary tables are dropped after the check : deleting the replaced course may use them (recycle bin).
+            $controller->execute_precheck(true);
+            if (array_key_exists('errors', $controller->get_precheck_results())) {
                 throw new \moodle_exception('setupbadbackup', 'tool_mooload');
             }
+            if ($replaced) {
+                delete_course($replaced, false);
+                material::forget_course((int)$replaced->id);
+            }
             $controller->execute_plan();
-            $controller->destroy();
-            self::restore_course_idnumber($courseid, $backuppath);
+            // The restoration may have changed the creation time of the course.
+            material::mark_course($courseid);
+        } catch (\Throwable $ex) {
+            delete_course($courseid, false);
+            material::forget_course($courseid);
+            throw $ex;
         } finally {
-            fulldelete($backuppath);
+            if ($controller) {
+                $controller->destroy();
+            }
         }
-
-        return [
-            'courseid' => (int)$courseid,
-            'shortname' => $info->shortname,
-            'categoryid' => (int)$category->id,
-        ];
+        return $courseid;
     }
 
     /**
@@ -266,13 +325,15 @@ class setup_api extends external_api {
     }
 
     /**
-     * Creates or updates the users listed in a committed CSV file. Users are matched on their username.
+     * Creates or updates the users listed in a committed CSV file. Users are matched on their username. Only the users
+     * created by a previous call can be updated : the row of any other existing user is reported in error.
      * Then, for each slot 1 to 4, a row can enrol the user : enrol<n> (enrolment method, installed and enabled),
      * enrolcourse<n> (course shortname), role<n> (role shortname) and groupname<n> (group, created when missing).
+     * Only the test courses restored by the plugin are accepted, with a role the caller can assign.
      * A failing user or enrolment is reported and does not stop the other rows.
      * The file can be processed by blocks (offset and limit), so that a call stays short : the caller loops
      * until 'next' is -1. The operation is idempotent : replaying a block creates nothing twice, and plays again
-     * the enrolments and the groups.
+     * the enrolments and the groups. The file, which may hold passwords, is deleted with its last block.
      *
      * @param int $storedfileid id of the committed CSV file.
      * @param int $offset index (from 0) of the first data row to process.
@@ -298,6 +359,8 @@ class setup_api extends external_api {
         $context = \context_system::instance();
         self::validate_context($context);
         require_capability(self::CAPABILITY, $context);
+        require_capability('moodle/user:create', $context);
+        require_capability('moodle/user:update', $context);
 
         $file = self::get_committed_file($params['storedfileid'], 'testusers');
         $allrows = self::parse_csv($file->get_content());
@@ -340,6 +403,10 @@ class setup_api extends external_api {
                     $result['errors'][] = ['line' => $line, 'message' => $ex->getMessage()];
                 }
             }
+        }
+        if ($result['next'] === -1) {
+            // The file may hold names, addresses and passwords : never kept after the import.
+            $file->delete();
         }
         return $result;
     }
@@ -614,6 +681,7 @@ class setup_api extends external_api {
      * Resets the user data of courses : the activities, their structure and settings are kept. The options are the
      * defaults of the Moodle course reset form (events, local role overrides, grades, notes, and the default options
      * of each activity : attempts, submissions...), plus the unenrolment of the students when asked.
+     * Only the test courses restored by the plugin can be reset.
      * A course which cannot be reset is reported and does not stop the others.
      *
      * @param int[] $courseids the courses to reset.
@@ -621,9 +689,7 @@ class setup_api extends external_api {
      * @return array the result of each course : error (empty when reset) and the tasks done.
      */
     public static function reset_courses(array $courseids, bool $unenrol = true): array {
-        global $CFG, $DB;
-        // The reset of the activities uses functions of the course library (course_module_bulk_update_calendar_events...),
-        // not loaded by a web service request.
+        global $DB;
 
         $params = self::validate_parameters(self::reset_courses_parameters(), [
             'courseids' => $courseids,
@@ -639,6 +705,11 @@ class setup_api extends external_api {
             $course = $DB->get_record('course', ['id' => (int)$courseid]);
             if (!$course || (int)$course->id === SITEID) {
                 $result['error'] = get_string('setupcoursenotfound', 'tool_mooload', (string)$courseid);
+                $results[] = $result;
+                continue;
+            }
+            if (!material::is_test_course($course)) {
+                $result['error'] = get_string('setupcoursenottest', 'tool_mooload', $course->shortname);
                 $results[] = $result;
                 continue;
             }
@@ -839,7 +910,7 @@ class setup_api extends external_api {
     }
 
     /**
-     * Creates the user of a row, or updates it when the username already exists.
+     * Creates the user of a row, or updates it when it is a test user created before. Any other existing user is refused.
      *
      * @param array $row the row of the CSV file.
      * @return \stdClass the action ('created' or 'updated') and the user id.
@@ -859,6 +930,9 @@ class setup_api extends external_api {
 
         $conditions = ['username' => $username, 'mnethostid' => $CFG->mnet_localhost_id, 'deleted' => 0];
         $existing = $DB->get_record('user', $conditions);
+        if ($existing && !material::is_test_user($existing)) {
+            throw new \moodle_exception('setupusernottest', 'tool_mooload', '', $username);
+        }
         $user = $existing ?: (object)[
             'username' => $username,
             'auth' => 'manual',
@@ -886,18 +960,20 @@ class setup_api extends external_api {
         }
         $user->password = ($password !== '') ? $password : generate_password(20);
         $userid = user_create_user($user, true, false);
+        material::mark_user((int)$userid);
         return (object)['action' => 'created', 'userid' => (int)$userid];
     }
 
     /**
      * Enrols the user in the course of a slot, with the role of the slot, and adds it to the group of the slot.
+     * The course must be a test course, and the caller needs the core capabilities of each operation in it.
      *
      * @param int $userid the user to enrol.
      * @param array $row the row of the CSV file.
      * @param int $slot the slot number (1 to ENROL_SLOTS).
      */
     protected static function enrol_slot(int $userid, array $row, int $slot): void {
-        global $DB;
+        global $CFG, $DB;
 
         $enrolname = strtolower(trim($row['enrol'.$slot]));
         $plugin = enrol_get_plugin($enrolname);
@@ -911,6 +987,16 @@ class setup_api extends external_api {
         if (!$course || (int)$course->id === SITEID) {
             throw new \moodle_exception('setupcoursenotfound', 'tool_mooload', '', $shortname);
         }
+        if (!material::is_test_course($course)) {
+            throw new \moodle_exception('setupcoursenottest', 'tool_mooload', '', $shortname);
+        }
+        $context = \context_course::instance($course->id);
+        $capability = 'enrol/'.$enrolname.':enrol';
+        if (!get_capability_info($capability)) {
+            // The method does not let a user enrol another one (self enrolment, cohorts...).
+            throw new \moodle_exception('setupenrolnotallowed', 'tool_mooload', '', $enrolname);
+        }
+        require_capability($capability, $context);
 
         $rolename = trim($row['role'.$slot] ?? '');
         if ($rolename === '') {
@@ -921,11 +1007,21 @@ class setup_api extends external_api {
             throw new \moodle_exception('setuprolenotfound', 'tool_mooload', '', $rolename);
         }
 
+        if (!array_key_exists($role->id, get_assignable_roles($context))) {
+            throw new \moodle_exception('setuprolenotassignable', 'tool_mooload', '', $rolename);
+        }
+
         $instance = self::get_enrol_instance($plugin, $course, $enrolname);
+        if (!$plugin->allow_enrol($instance)) {
+            throw new \moodle_exception('setupenrolnotallowed', 'tool_mooload', '', $enrolname);
+        }
         $plugin->enrol_user($instance, $userid, (int)$role->id);
 
         $groupname = trim($row['groupname'.$slot] ?? '');
         if ($groupname !== '') {
+            // Not loaded by a web service request.
+            require_once($CFG->dirroot.'/group/lib.php');
+            require_capability('moodle/course:managegroups', $context);
             groups_add_member(self::get_or_create_group((int)$course->id, $groupname), $userid);
         }
     }
@@ -964,9 +1060,6 @@ class setup_api extends external_api {
      * @return int the group id.
      */
     protected static function get_or_create_group(int $courseid, string $name): int {
-        global $CFG;
-        require_once($CFG->dirroot.'/group/lib.php');
-
         $groupid = groups_get_group_by_name($courseid, $name);
         if ($groupid) {
             return (int)$groupid;
@@ -980,7 +1073,7 @@ class setup_api extends external_api {
     }
 
     /**
-     * Gets the id of the category of the load tests : the one recorded at install, or the top level category
+     * Gets the id of the category of the load tests : the one recorded with the engine account, or the top level category
      * carrying the name of the load tests in the site language.
      *
      * @return int the category id.

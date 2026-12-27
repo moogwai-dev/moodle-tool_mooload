@@ -124,7 +124,7 @@ $functions = [
         'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'restore_course',
         'description'   => 'Restores a committed course backup into a category, '.
-            'replacing the course of the same shortname.',
+            'replacing the test course of the same shortname.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
@@ -144,7 +144,7 @@ $functions = [
     'tool_mooload_reset_courses' => [
         'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'reset_courses',
-        'description'   => 'Resets the user data of courses (activities and structure kept), '.
+        'description'   => 'Resets the user data of test courses (activities and structure kept), '.
             'with the defaults of the course reset form.',
         'type'          => 'write',
         'loginrequired' => true,
@@ -166,7 +166,8 @@ $functions = [
     'tool_mooload_bulk_create_install_users' => [
         'classname'     => 'tool_mooload\\external\\setup_api',
         'methodname'    => 'bulk_create_install_users',
-        'description'   => 'Creates or updates the users listed in a committed CSV file.',
+        'description'   => 'Creates or updates the test users listed in a committed CSV file, and enrols them '.
+            'in the test courses.',
         'type'          => 'write',
         'loginrequired' => true,
         'ajax'          => false,
@@ -181,7 +182,7 @@ $functions = [
  * A site admin still needs to:
  *   1. Enable web services (Site admin → Advanced features).
  *   2. Enable the REST (or similar) protocol.
- *   3. Create a dedicated user and generate a token for this service.
+ *   3. Create the engine account and its token (account.php), or a dedicated user and a token for this service.
  */
 
 $services = [
